@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIM ENGINE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+
+<!-- 1280×720 の「ゲーム画面」。画面の大きさに合わせて拡大縮小する（js/app.js の fitScreen） -->
+<div id="app">
+  <!-- ================= ゲーム画面 ================= -->
+  <section id="gameView" class="view">
+    <!-- 背景（場面の一枚絵・動画） -->
+    <div id="stage">
+      <div id="stageFrame">
+        <div id="stageMedia"></div>
+        <div id="stagePh" class="placeholder"></div>
+      </div>
+    </div>
+    <div id="stageTag"><span id="stageTagText"></span></div>
+
+    <!-- 立ち絵 -->
+    <div id="portrait"></div>
+
+    <!-- 上：暦・所持金・メニュー -->
+    <header id="hud">
+      <div id="calendar" class="win">
+        <div class="cal-year" id="calHead"></div>
+        <div class="cal-main"><b id="calNum"></b><span id="calMax"></span></div>
+        <div class="cal-flip" id="calFlip"></div>
+      </div>
+      <div id="hudTitle" class="win">
+        <div class="hud-logo" id="hudLogo"></div>
+        <div class="hud-phase"><span id="hudPhase"></span><span id="hudGoal"></span></div>
+        <div id="turnTrack"><i id="turnTrackFill"></i></div>
+      </div>
+      <div id="wallet" class="win"><small id="walletLabel">所持金</small><b id="walletVal">¥0</b></div>
+      <nav id="menu">
+        <button data-act="people" title="人物 (P)"><i>♥</i>人物</button>
+        <button data-act="gallery" title="ギャラリー (G)"><i>✿</i>アルバム</button>
+        <button data-act="log" title="記録 (L)"><i>✎</i>日記</button>
+        <button data-act="save" title="セーブ / ロード (S)"><i>★</i>セーブ</button>
+        <button data-act="sound" id="btnSound" title="音 (M)"><i>♪</i>音 OFF</button>
+        <button data-act="title" title="タイトル"><i>⌂</i>タイトル</button>
+      </nav>
+    </header>
+
+    <!-- 左：主人公のパラメータ -->
+    <aside id="heroCard" class="win">
+      <div class="win-title">STATUS</div>
+      <div class="hero-head">
+        <div id="heroPhoto" class="photo"></div>
+        <div><div id="heroName"></div><div id="heroRole"></div></div>
+      </div>
+      <div id="statList"></div>
+    </aside>
+
+    <!-- 右：ときめき度 -->
+    <aside id="sideCol">
+      <div class="win" id="relSheet">
+        <div class="win-title" id="relTitle">HEART</div>
+        <div id="relList"></div>
+      </div>
+      <div class="win" id="logSheet">
+        <div class="win-title">DIARY</div>
+        <ol id="miniLog"></ol>
+      </div>
+    </aside>
+
+    <!-- 行動中・会話中：映像の上に薄く重ねるHUD -->
+    <div id="sceneGauge"></div>
+    <aside id="sceneHud"></aside>
+    <div id="scoreBoard"></div>
+    <div id="preview"></div>
+
+    <!-- 下：コマンド -->
+    <footer id="cmdWrap">
+      <div class="cmd-head"><span>今週はどうする？</span></div>
+      <div id="cmdBar"></div>
+    </footer>
+
+    <!-- 下：メッセージウィンドウ -->
+    <div id="dialogue" class="win">
+      <div id="dlgName"></div>
+      <p id="dlgText"></p>
+      <div id="dlgNext">▼</div>
+    </div>
+    <div id="choices"></div>
+  </section>
+
+  <!-- ================= イベント演出 ================= -->
+  <div id="cutin" aria-hidden="true">
+    <div class="band band-a"><span id="cutinText">EVENT</span></div>
+    <div class="band band-b"></div>
+  </div>
+  <!-- 結果画面 -->
+  <div id="result" class="layer"><div id="rankUp"></div><div id="resultCard" class="win"></div></div>
+
+  <div id="eventLayer" class="layer">
+    <article id="eventCard">
+      <div id="evTag"></div>
+      <div id="evMedia"></div>
+      <div id="evBody">
+        <h2 id="evTitle"></h2>
+        <p id="evText"></p>
+        <div id="evDeltas"></div>
+        <div class="ev-next">▼</div>
+      </div>
+      <div id="evStamp"></div>
+    </article>
+  </div>
+
+  <!-- ================= タイトル ================= -->
+  <section id="titleView" class="view active">
+    <div id="titleMedia"></div>
+    <div id="titleSky" aria-hidden="true"></div>
+    <div id="titleInner">
+      <div id="titleKicker"></div>
+      <h1 id="titleLogo"></h1>
+      <div id="titleEn"></div>
+      <ul id="titleMenu">
+        <li><button data-act="new">はじめから</button></li>
+        <li><button data-act="continue" id="btnContinue">つづきから</button></li>
+        <li><button data-act="gallery">アルバム</button></li>
+        <li><button data-act="data">ゲームデータ</button></li>
+      </ul>
+      <p id="titleIntro"></p>
+    </div>
+    <div id="dataBadge"></div>
+    <div id="titleFoot">↑↓ で選択 ／ Enter で決定</div>
+  </section>
+
+  <!-- ================= エンディング ================= -->
+  <section id="endView" class="view">
+    <div id="endMedia"></div>
+    <div id="endInner" class="win">
+      <div id="endNo"></div>
+      <h1 id="endTitle"></h1>
+      <div id="endGrade"></div>
+      <p id="endText"></p>
+      <div id="endStats"></div>
+      <div id="endCollection"></div>
+      <div class="row-btns">
+        <button class="btn" data-act="gallery">アルバム</button>
+        <button class="btn btn-main" data-act="title">タイトルへ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 各種パネル ================= -->
+  <div id="panel" class="layer">
+    <div id="panelBox" class="win">
+      <div id="panelHead"><h2 id="panelTitle"></h2><button id="panelClose" title="閉じる (Esc)">✕</button></div>
+      <div id="panelTabs"></div>
+      <div id="panelBody"></div>
+    </div>
+  </div>
+  <div id="viewer" class="layer"><div id="viewerBox"></div></div>
+  <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.ods" hidden>
+</div>
+
+<!-- 画面の拡大縮小の外に置く（座標を画面基準で扱うため） -->
+<div id="floatLayer" aria-hidden="true"></div>
+<div id="toast"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="data/sample-data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/loader.js"></script>
+<script src="js/fx3d.js"></script>
+<script src="js/media.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

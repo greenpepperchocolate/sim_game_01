@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>デビュー・レッスン ― 芸能学園育成シミュレーション</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; }
+  body {
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    background:linear-gradient(150deg,#ffe9f4 0%,#e7f2ff 55%,#fff6da 100%);
+    color:#3a2b3f; overflow:hidden; -webkit-user-select:none; user-select:none;
+  }
+  #game { position:relative; width:100vw; height:100vh; max-width:1180px; margin:0 auto; display:flex; flex-direction:column; padding:10px 12px; gap:10px; }
+
+  /* ===== ヘッダー ===== */
+  #topbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  #weekBadge {
+    background:linear-gradient(160deg,#ff7d9c,#f24e7c); color:#fff; font-weight:800;
+    font-size:19px; padding:7px 16px; border-radius:12px; box-shadow:0 4px 10px rgba(242,78,124,.35);
+    letter-spacing:.05em;
+  }
+  #weekBadge small { font-size:11px; font-weight:600; opacity:.85; }
+  #logo { font-size:19px; font-weight:800; letter-spacing:.12em; color:#7a4a8f; text-shadow:0 1px 0 #fff; }
+  #topbar .spacer { flex:1; }
+  .pill {
+    background:#fff; border:2px solid #f3c6dd; color:#8a5a78; font-size:12px; font-weight:700;
+    padding:6px 13px; border-radius:999px; cursor:pointer; box-shadow:0 2px 5px rgba(180,120,160,.15); font-family:inherit;
+  }
+  .pill:hover { border-color:#f24e7c; color:#f24e7c; }
+
+  /* ===== メイン3カラム ===== */
+  #main { flex:1; display:grid; grid-template-columns:248px 1fr 232px; gap:10px; min-height:0; }
+  .panel {
+    background:rgba(255,255,255,.88); border-radius:16px; padding:12px;
+    box-shadow:0 6px 16px rgba(170,120,170,.16); border:1px solid rgba(255,255,255,.9);
+    display:flex; flex-direction:column; gap:9px; overflow-y:auto;
+  }
+  .panel h3 { font-size:12px; letter-spacing:.25em; color:#b06a92; font-weight:800; }
+  #heroName { font-size:18px; font-weight:800; color:#4a2c52; }
+  #heroSub { font-size:11.5px; color:#977fa5; line-height:1.7; }
+  .stat-row { background:#fdf4fa; border:1px solid #f7dce9; border-radius:10px; padding:7px 9px; }
+  .stat-row .r-top { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; }
+  .stat-row .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .stat-row .r-val { margin-left:auto; font-size:14px; font-weight:800; color:#4a2c52; }
+  .stat-row .bar { height:7px; background:#f0e2ee; border-radius:4px; margin-top:5px; overflow:hidden; }
+  .stat-row .bar i { display:block; height:100%; border-radius:4px; transition:width .5s ease; }
+  .delta { font-size:11px; font-weight:800; margin-left:4px; }
+  .up { color:#2fae5f; } .down { color:#e5506a; }
+  .info-row { display:flex; justify-content:space-between; font-size:13px; padding:6px 2px; border-bottom:1px dashed #eed7e6; }
+  .info-row b { font-weight:800; color:#4a2c52; }
+  #miniLog { font-size:11.5px; line-height:1.9; color:#7d688c; }
+  #miniLog div { border-bottom:1px dotted #f0dcea; padding:2px 0; }
+
+  /* ===== ステージ ===== */
+  #stageWrap { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 8px 20px rgba(150,100,160,.25); min-height:260px; background:#241631; }
+  #stageVideo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+  #placeholder {
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;
+    background:radial-gradient(ellipse at 50% 30%, #6b4a8a 0%, #3a2450 55%, #1d1229 100%);
+    animation:kb 22s ease-in-out infinite alternate;
+  }
+  @keyframes kb { from { transform:scale(1); } to { transform:scale(1.09); } }
+  #placeholder .ph-name { font-size:30px; letter-spacing:.22em; color:#fff; text-shadow:0 2px 16px rgba(0,0,0,.65); font-weight:700; }
+  #placeholder .ph-sub { font-size:12.5px; color:rgba(255,255,255,.7); letter-spacing:.1em; line-height:1.9; }
+  #placeholder .ph-file { font-family:ui-monospace,Menlo,monospace; font-size:11.5px; color:#ffd9ec; border:1px dashed rgba(255,217,236,.55); padding:4px 12px; border-radius:6px; background:rgba(0,0,0,.35); }
+
+  /* 会話ウィンドウ */
+  #dialogue {
+    position:absolute; left:12px; right:12px; bottom:12px; z-index:6; display:none;
+    background:rgba(255,255,255,.94); border-radius:14px; padding:12px 16px 10px;
+    box-shadow:0 6px 18px rgba(60,20,60,.35); cursor:pointer; min-height:92px;
+  }
+  #dlgName { display:inline-block; font-size:12.5px; font-weight:800; color:#fff; background:linear-gradient(90deg,#f2709c,#a67fe0); padding:2px 12px; border-radius:999px; margin-bottom:6px; visibility:hidden; }
+  #dlgText { font-size:15.5px; line-height:1.85; color:#43304e; min-height:52px; }
+  #dlgNext { text-align:right; font-size:11px; color:#d1547f; animation:blink 1.2s infinite; height:14px; }
+  @keyframes blink { 0%,100% { opacity:.2; } 50% { opacity:1; } }
+
+  /* ===== コマンドカード ===== */
+  #commands { display:grid; grid-template-columns:repeat(6,1fr); gap:9px; }
+  .cmd {
+    border:none; border-radius:16px; padding:11px 6px 10px; cursor:pointer; font-family:inherit; text-align:center;
+    color:#33223d; box-shadow:0 5px 12px rgba(160,110,160,.22); transition:transform .12s, box-shadow .12s; position:relative;
+  }
+  .cmd:hover:not(:disabled) { transform:translateY(-3px); box-shadow:0 10px 18px rgba(160,110,160,.3); }
+  .cmd:disabled { opacity:.4; cursor:not-allowed; }
+  .cmd .c-name { font-size:15.5px; font-weight:800; letter-spacing:.03em; }
+  .cmd .c-big { font-size:21px; font-weight:800; margin-top:2px; }
+  .cmd .c-eff { font-size:10.5px; margin-top:3px; line-height:1.55; color:rgba(40,25,55,.72); font-weight:600; }
+  .cmd .c-lock { font-size:10.5px; margin-top:3px; color:#c22e56; font-weight:800; }
+  .c-study { background:linear-gradient(165deg,#cdeeff,#7ec3f2); }
+  .c-dance { background:linear-gradient(165deg,#ffd7e8,#f78fb8); }
+  .c-work  { background:linear-gradient(165deg,#fff0b3,#f7c948); }
+  .c-charm { background:linear-gradient(165deg,#e6d4ff,#b18fe8); }
+  .c-acting { background:linear-gradient(165deg,#ffc2d1,#f76d8f); }
+  .c-rest  { background:linear-gradient(165deg,#c9f5dc,#6fd598); }
+
+  /* ===== イベントモーダル ===== */
+  #eventModal { position:absolute; inset:0; z-index:30; display:none; align-items:center; justify-content:center; background:rgba(43,22,48,.55); padding:20px; }
+  #evCard {
+    background:#fff; border-radius:20px; max-width:600px; width:100%; padding:26px 28px; text-align:center;
+    box-shadow:0 18px 44px rgba(40,10,50,.4); cursor:pointer; border-top:8px solid #f2709c;
+  }
+  #evCard .ev-tag { font-size:11px; letter-spacing:.4em; color:#d1547f; font-weight:800; margin-bottom:10px; }
+  #evCard .ev-title { font-size:23px; font-weight:800; color:#4a2c52; margin-bottom:12px; letter-spacing:.05em; }
+  #evCard .ev-text { font-size:15px; line-height:2.05; color:#5d476b; white-space:pre-line; }
+  #evCard .ev-file { display:inline-block; margin-top:14px; font-family:ui-monospace,Menlo,monospace; font-size:11.5px; color:#b03a68; border:1px dashed #f0a8c4; padding:4px 12px; border-radius:6px; background:#fdf1f6; }
+  #evCard .ev-next { margin-top:16px; font-size:11.5px; color:#c39; animation:blink 1.2s infinite; }
+
+  /* ===== 画面（タイトル等） ===== */
+  .screen {
+    position:absolute; inset:0; z-index:40; display:none; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 50% 34%, #ffe3f1 0%, #e9dcff 55%, #cdbcf2 100%); text-align:center; padding:24px; overflow-y:auto;
+  }
+  .screen .kicker { font-size:12px; letter-spacing:.5em; color:#d1547f; font-weight:800; margin-bottom:16px; }
+  .screen h1 { font-size:40px; letter-spacing:.1em; font-weight:800; color:#5b2f63; line-height:1.5; text-shadow:0 2px 0 #fff; }
+  .screen .sub { margin-top:14px; font-size:14.5px; color:#7d5a8c; line-height:2.1; letter-spacing:.06em; white-space:pre-line; }
+  .screen .btns { margin-top:34px; display:flex; flex-direction:column; gap:12px; width:min(320px,82%); }
+  .big-btn {
+    padding:14px; font-size:16px; letter-spacing:.25em; cursor:pointer; color:#fff; font-weight:800; font-family:inherit;
+    background:linear-gradient(90deg,#f2709c,#a67fe0); border:none; border-radius:999px; box-shadow:0 6px 16px rgba(200,110,170,.4);
+  }
+  .big-btn:hover { filter:brightness(1.07); }
+  .screen .note { margin-top:30px; font-size:11px; color:rgba(110,70,130,.55); line-height:1.9; }
+  #titleScreen { display:flex; }
+  #endGallery, #galleryBody { margin-top:16px; font-size:12.5px; color:#7d5a8c; line-height:2; max-width:640px; }
+
+  /* ログ */
+  #logPanel { position:absolute; inset:0; z-index:35; display:none; flex-direction:column; background:rgba(255,248,252,.98); padding:30px 40px; }
+  #logPanel h2 { font-size:15px; letter-spacing:.3em; color:#d1547f; margin-bottom:14px; }
+  #logBody { flex:1; overflow-y:auto; font-size:14px; line-height:2; color:#5d476b; }
+  #logPanel .pill { align-self:flex-end; margin-top:14px; }
+
+  @media (max-width:900px) {
+    #main { grid-template-columns:1fr; overflow-y:auto; }
+    .panel { overflow:visible; }
+    #stageWrap { min-height:300px; }
+    #commands { grid-template-columns:repeat(3,1fr); }
+    body { overflow:auto; }
+    #game { height:auto; min-height:100vh; }
+    .screen h1 { font-size:28px; }
+  }
+</style>
+<style>
+  /* ===== v2.1 ゲーム風スタイリッシュ上書き ===== */
+  body {
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,183,220,.55) 0 90px, transparent 130px),
+      radial-gradient(circle at 88% 12%, rgba(167,199,255,.5) 0 110px, transparent 160px),
+      radial-gradient(circle at 78% 88%, rgba(255,236,170,.55) 0 100px, transparent 150px),
+      radial-gradient(circle at 8% 85%, rgba(198,255,224,.45) 0 80px, transparent 120px),
+      linear-gradient(150deg,#ffeef8 0%,#e9f1ff 52%,#fff8e2 100%);
+  }
+  #logo {
+    font-size:22px; font-weight:900; letter-spacing:.14em;
+    background:linear-gradient(92deg,#f24e7c 10%,#a65ee0 55%,#4a90d9 95%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 0 rgba(255,255,255,.9));
+  }
+  #weekBadge {
+    position:relative; overflow:hidden; border-radius:999px; padding:8px 20px;
+    background:linear-gradient(92deg,#ff7d9c,#f24e7c 60%,#d6336c);
+    box-shadow:0 6px 14px rgba(242,78,124,.4), inset 0 1px 0 rgba(255,255,255,.55);
+    border:2px solid rgba(255,255,255,.85);
+  }
+  #weekBadge::after {
+    content:""; position:absolute; top:-60%; left:-30%; width:36%; height:220%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
+    transform:rotate(18deg); animation:shine 3.6s ease-in-out infinite;
+  }
+  @keyframes shine { 0%,55% { left:-30%; } 85%,100% { left:130%; } }
+  .pill {
+    background:linear-gradient(180deg,#fff,#ffeef6); border:2px solid #f6c3da;
+    box-shadow:0 3px 8px rgba(190,110,160,.2), inset 0 1px 0 #fff; transition:all .15s;
+  }
+  .pill:hover { transform:translateY(-1px); box-shadow:0 6px 12px rgba(190,110,160,.3), inset 0 1px 0 #fff; }
+  .panel {
+    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,246,251,.92));
+    border:1px solid #f7d9e8; border-top:5px solid #f78fb8; border-radius:18px;
+    box-shadow:0 10px 22px rgba(175,115,175,.18);
+  }
+  #rightPanel { border-top-color:#7ec3f2; }
+  .panel h3 {
+    color:#c24e83; display:flex; align-items:center; gap:7px;
+  }
+  .panel h3::before {
+    content:""; width:8px; height:8px; border-radius:2px; transform:rotate(45deg);
+    background:linear-gradient(135deg,#f2709c,#a67fe0); flex:none;
+  }
+  #rightPanel h3 { color:#3f7fbf; }
+  #rightPanel h3::before { background:linear-gradient(135deg,#7ec3f2,#63cf9a); }
+  #heroName { font-size:19px; background:linear-gradient(90deg,#7a2d5e,#a65ee0); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat-row {
+    background:#fff; border:1px solid #f9e2ee; border-radius:12px;
+    box-shadow:0 3px 8px rgba(190,130,175,.1); padding:8px 10px;
+  }
+  .stat-row .bar { height:9px; background:#f6e7f1; box-shadow:inset 0 1px 3px rgba(160,100,150,.25); }
+  .stat-row .bar i { position:relative; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.6); }
+  .stat-row .bar i::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+    animation:barshine 2.8s ease-in-out infinite;
+  }
+  @keyframes barshine { 0% { transform:translateX(-100%);} 60%,100% { transform:translateX(100%);} }
+  .info-row { border-bottom:1px dashed #f3cfe0; }
+  #stageWrap {
+    border:3px solid rgba(255,255,255,.9); border-radius:22px;
+    box-shadow:0 14px 30px rgba(140,85,165,.35), 0 0 0 3px #f3b8d4, 0 0 42px rgba(242,113,156,.25);
+  }
+  #placeholder .ph-name {
+    background:rgba(20,8,30,.45); padding:8px 30px; border-radius:999px;
+    border:1.5px solid rgba(255,217,236,.75); backdrop-filter:blur(2px);
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  #dialogue {
+    border:2px solid #f6c3da; border-radius:16px;
+    box-shadow:0 10px 24px rgba(90,35,80,.35), inset 0 1px 0 #fff;
+  }
+  #dlgName { box-shadow:0 3px 8px rgba(200,100,160,.4); padding:3px 14px; }
+  .cmd {
+    border:2px solid rgba(255,255,255,.85); border-radius:18px; overflow:hidden;
+    box-shadow:0 7px 14px rgba(160,110,160,.28), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .cmd::before {
+    content:""; position:absolute; top:-70%; left:-40%; width:38%; height:240%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);
+    transform:rotate(18deg); transition:left .45s ease;
+  }
+  .cmd:hover:not(:disabled)::before { left:135%; }
+  .cmd .c-name {
+    display:inline-block; background:rgba(255,255,255,.75); padding:2px 12px; border-radius:999px;
+    box-shadow:0 2px 5px rgba(120,70,120,.18); font-size:14.5px;
+  }
+  .cmd .c-big { font-size:23px; text-shadow:0 2px 0 rgba(255,255,255,.75), 0 3px 6px rgba(120,60,110,.25); margin-top:6px; }
+  .cmd:active:not(:disabled) { transform:translateY(1px) scale(.98); }
+  #evCard { border-top:none; border-radius:22px; position:relative; overflow:hidden; box-shadow:0 24px 54px rgba(40,10,50,.5); }
+  #evCard::before { content:""; position:absolute; top:0; left:0; right:0; height:9px; background:linear-gradient(90deg,#f2709c,#a67fe0,#7ec3f2,#63cf9a); }
+  #evCard .ev-tag { background:linear-gradient(90deg,#f2709c,#a67fe0); color:#fff; display:inline-block; padding:3px 16px; border-radius:999px; letter-spacing:.3em; box-shadow:0 4px 10px rgba(200,110,170,.4); }
+  .screen { background:radial-gradient(ellipse at 50% 30%, #fff0f7 0%, #f3e6ff 52%, #c9b4f2 100%); }
+  .screen h1 {
+    font-size:46px; background:linear-gradient(92deg,#f24e7c,#a65ee0 60%,#4a90d9);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(255,255,255,.95));
+  }
+  .big-btn { position:relative; overflow:hidden; box-shadow:0 8px 20px rgba(200,110,170,.45), inset 0 1px 0 rgba(255,255,255,.5); transition:all .15s; }
+  .big-btn:hover { transform:translateY(-2px); box-shadow:0 12px 24px rgba(200,110,170,.5), inset 0 1px 0 rgba(255,255,255,.5); }
+  #logPanel { background:linear-gradient(180deg,#fff8fc,#fdf3ff); }
+  ::-webkit-scrollbar { width:8px; }
+  ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#f2a4c4,#c9a4e8); border-radius:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="topbar">
+    <div id="weekBadge">1週目 <small>／ 全48週</small></div>
+    <div id="logo">デビュー・レッスン</div>
+    <div class="spacer"></div>
+    <button class="pill" id="btnGallery">ギャラリー</button>
+    <button class="pill" id="btnLog">記録</button>
+    <button class="pill" id="btnSave">セーブ</button>
+    <button class="pill" id="btnLoad">ロード</button>
+    <button class="pill" id="btnTitle">タイトル</button>
+  </div>
+
+  <div id="main">
+    <div class="panel" id="leftPanel">
+      <h3>STATUS</h3>
+      <div>
+        <div id="heroName">佐倉 ゆい（20）</div>
+        <div id="heroSub">芸能専門学校に通う2年生（20）。<br>デビューを目指す卵の48週間が始まる。</div>
+      </div>
+      <div id="stats"></div>
+    </div>
+
+    <div id="stageWrap">
+      <div id="placeholder">
+        <div class="ph-name">佐倉 ゆい</div>
+        <div class="ph-sub">芸能専門学校2年生 ― デビューを目指す毎日<br>ここに生成した動画が入ります</div>
+        <div class="ph-file" id="phFile">media/cmd_study_1.mp4</div>
+      </div>
+      <video id="stageVideo" muted loop playsinline></video>
+      <div id="dialogue">
+        <span id="dlgName">ゆい</span>
+        <div id="dlgText"></div>
+        <div id="dlgNext">▼</div>
+      </div>
+    </div>
+
+    <div class="panel" id="rightPanel">
+      <h3>INFO</h3>
+      <div class="info-row"><span>所持金</span><b id="moneyLabel">¥5,000</b></div>
+      <div class="info-row"><span>次の定期審査</span><b id="nextMile">6週目</b></div>
+      <div class="info-row"><span>解放イベント</span><b id="unlockLabel">0本</b></div>
+      <h3 style="margin-top:6px;">RECENT</h3>
+      <div id="miniLog"></div>
+    </div>
+  </div>
+
+  <div id="commands"></div>
+
+  <div id="eventModal">
+    <div id="evCard">
+      <div class="ev-tag" id="evTag">EVENT</div>
+      <div class="ev-title" id="evTitle"></div>
+      <div class="ev-text" id="evText"></div>
+      <div><span class="ev-file" id="evFile"></span></div>
+      <div class="ev-next">クリックで進む ▼</div>
+    </div>
+  </div>
+
+  <div id="logPanel">
+    <h2>育成記録</h2>
+    <div id="logBody"></div>
+    <button class="pill" id="logClose">閉じる</button>
+  </div>
+
+  <div class="screen" id="titleScreen">
+    <div class="kicker">芸能学園 育成シミュレーション</div>
+    <h1>デビュー・レッスン</h1>
+    <div class="sub">芸能専門学校2年生・佐倉ゆい（20）の48週間。
+毎週のレッスンでパラメータを育て、7回の定期審査を突破して、
+先生の指導のもと芸能界デビューを目指す。</div>
+    <div class="btns">
+      <button class="big-btn" id="btnStart">はじめから</button>
+      <button class="big-btn" id="btnContinue">つづきから</button>
+    </div>
+    <div class="note">映像はダミー表示です（mediaフォルダに動画を置くと自動再生）<br>パラメータ5種／コマンド6種／定期審査7回／エンディング5種</div>
+  </div>
+
+  <div class="screen" id="endScreen">
+    <div class="kicker">ENDING</div>
+    <h1 id="endTitle"></h1>
+    <div class="sub" id="endText"></div>
+    <div id="endGallery"></div>
+    <div class="btns">
+      <button class="big-btn" id="btnEndTitle">タイトルに戻る</button>
+    </div>
+  </div>
+
+  <div class="screen" id="galleryScreen">
+    <div class="kicker">GALLERY</div>
+    <h1 style="font-size:26px;">解放済みイベント</h1>
+    <div id="galleryBody"></div>
+    <div class="btns">
+      <button class="big-btn" id="btnGalleryBack">戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MAX_WEEK = 48;
+const STAT_DEFS = [
+  { key:"study", name:"学業", color:"#5aa9e6" },
+  { key:"charm", name:"魅力", color:"#a67fe0" },
+  { key:"dance", name:"ダンス", color:"#f2709c" },
+  { key:"acting", name:"演技", color:"#ef5d7d" },
+  { key:"stam",  name:"体力", color:"#4cc984", max:100 }
+];
+const GROWTH = ["study","charm","dance","acting"];
+const COMMANDS = [
+  { key:"study", name:"授業", cls:"c-study", big:"学業+18", eff:{ study:18, stam:-15 }, text:"体力 -15" },
+  { key:"dance", name:"ダンス", cls:"c-dance", big:"ダンス+18", eff:{ dance:18, stam:-15 }, text:"体力 -15" },
+  { key:"work", name:"バイト", cls:"c-work", big:"¥+3,000", eff:{ stam:-25 }, money:3000, text:"体力 -25" },
+  { key:"charm", name:"美容レッスン", cls:"c-charm", big:"魅力+20", eff:{ charm:20, stam:-10 }, cost:2000, text:"¥2,000／体力 -10" },
+  { key:"acting", name:"演技レッスン", cls:"c-acting", big:"演技+20", eff:{ acting:20, stam:-10 }, cost:2000, unlock:{ stat:"charm", val:50 }, text:"¥2,000／体力 -10", lockText:"魅力50で解放" },
+  { key:"rest", name:"休む", cls:"c-rest", big:"体力+45", eff:{ stam:45 }, text:"自宅でゆっくり" }
+];
+const THRESHOLDS = [100, 200];
+const MILESTONES = { 6:60, 12:120, 18:180, 24:230, 30:270, 36:295, 42:300 };
+const EV_TEXT = {
+  study: ["座学の成績が上がってきた。業界の知識も身についてきた。", "学年トップの成績をキープしている。特待生の声もかかり始めた。"],
+  charm: ["カメラテストの評価が上がってきた。表情の作り方が板についてきた。", "スチール撮影の指名が増えた。モデル事務所からも注目されている。"],
+  dance: ["基礎レッスンの成果が出てきた。振り覚えが早くなった。", "選抜クラスの課題曲を踊りこなした。ステージ映えする踊りになってきた。"],
+  acting: ["演技レッスンの成果が出てきた。感情の込め方が分かってきた。", "選抜クラスの芝居課題を演じきった。観客を引き込む演技になってきた。"]
+};
+const TEACHER_ADVICE = {
+  study: [
+    [ { n:"先生", t:"座学が伸びてきたな。業界知識はオーディションの面接でも武器になるぞ。" }, { n:"ゆい", t:"はい！　答えられることが増えてきました！" } ],
+    [ { n:"先生", t:"この成績なら特待生も見えてくる。気を抜かず首席を狙え。" }, { n:"ゆい", t:"はい！　首席を取ってみせます！" } ]
+  ],
+  charm: [
+    [ { n:"先生", t:"カメラの前での表情がよくなった。自分の一番いい角度を覚えろ。" }, { n:"ゆい", t:"はい、鏡を見る時間が増えました。" } ],
+    [ { n:"先生", t:"スチールの指名が来るのも納得だ。次は動画のテストを意識しろ。" }, { n:"ゆい", t:"動いても崩れない表情、練習します！" } ]
+  ],
+  dance: [
+    [ { n:"先生", t:"基礎が固まってきた。振り覚えの速さは武器になるぞ。" }, { n:"ゆい", t:"ステップの反復、続けてよかったです！" } ],
+    [ { n:"先生", t:"選抜課題も踊りこなしたな。あとはステージでの見せ方だ。" }, { n:"ゆい", t:"魅せる踊り、研究します！" } ]
+  ],
+  acting: [
+    [ { n:"先生", t:"感情の乗せ方が分かってきたな。台詞に自分の経験を重ねてみろ。" }, { n:"ゆい", t:"言わされる台詞じゃなく、言いたい台詞に変わってきました！" } ],
+    [ { n:"先生", t:"主役を任せられる芝居だ。共演者を引き立てることも忘れるなよ。" }, { n:"ゆい", t:"はい！　誰からも求められる役者を目指します！" } ]
+  ]
+};
+const CONSULT_TIP = {
+  study: "座学が伸び悩んでいるな。業界研究のレポートを毎週一本書いてみろ。",
+  charm: "魅力が伸び悩んでいるな。毎朝5分、鏡の前で表情を作る練習だ。",
+  dance: "ダンスが伸び悩んでいるな。基礎ステップの反復を倍にしてみろ。",
+  acting: "演技が伸び悩んでいるな。台本を声に出して読む量を倍にしてみろ。"
+};
+const WEEKLY = {
+  study: [
+    [ { n:"ゆい", t:"今日の業界研究、ノートびっしり書けた。デビューの仕組みが少し分かってきたかも。" }, { n:"", t:"放課後も残って発声の自主練をしてから帰った。" } ],
+    [ { n:"先生", t:"佐倉さん、この前の小テストはよくできていましたよ。" }, { n:"ゆい", t:"ほんとですか……！　座学も頑張ります。" } ],
+    [ { n:"ゆい", t:"一般常識のテスト、ほぼ満点だった。この調子で特待生を狙おう。" }, { n:"", t:"勉強のリズムが掴めてきた。" } ]
+  ],
+  dance: [
+    [ { n:"ゆい", t:"今日の振り入れ、最後までついていけた！　足が棒だけど気持ちいい。" }, { n:"", t:"鏡の前で苦手なステップを反復した。" } ],
+    [ { n:"ダンス講師", t:"佐倉、軸がぶれなくなってきたな。この調子だ。" }, { n:"ゆい", t:"はい！　もっとキレを出せるようにします！" } ],
+    [ { n:"ゆい", t:"選抜課題曲、通しで踊りきれた。先生にも褒められたよ。" }, { n:"", t:"汗だくのまま、達成感に包まれた。" } ]
+  ],
+  work: [
+    [ { n:"店長", t:"佐倉さん、今日も助かったよ。シフト増やせる？" }, { n:"ゆい", t:"レッスンと相談して、来週も入ります！" } ],
+    [ { n:"ゆい", t:"バイト代、貯まってきた。レッスン代の足しにしよう。" }, { n:"", t:"常連客にも顔を覚えられてきた。" } ],
+    [ { n:"ゆい", t:"エキストラのバイト、現場の空気が勉強になったなあ。" }, { n:"", t:"仕事の要領がよくなってきた。" } ]
+  ],
+  charm: [
+    [ { n:"ゆい", t:"新しいコスメ、試してみた。……どうかな、カメラ映り。" }, { n:"", t:"鏡の中の自分が、少し違って見えた。" } ],
+    [ { n:"友達", t:"ゆい、最近なんか垢抜けたよね！" }, { n:"ゆい", t:"そ、そう？　美容レッスンのおかげかな。" } ],
+    [ { n:"ゆい", t:"姿勢と歩き方、意識するだけで全然違うんだね。" }, { n:"", t:"オーディション写真の写りがよくなってきた。" } ]
+  ],
+  acting: [
+    [ { n:"ゆい", t:"今日の感情解放の稽古、泣く芝居が初めてできた……！" }, { n:"", t:"稽古場の空気に少しずつ慣れてきた。" } ],
+    [ { n:"先生", t:"佐倉さん、台詞の間がよくなってきたね。" }, { n:"ゆい", t:"えっ……ほ、本当ですか？" } ],
+    [ { n:"ゆい", t:"役の気持ちをノートに書くと、立ち方が変わるんだ。" }, { n:"", t:"役作りの習慣が身についてきた。" } ]
+  ],
+  rest: [
+    [ { n:"ゆい", t:"今日は一日ゴロゴロしちゃった。たまにはこういう日も必要だよね。" }, { n:"", t:"体力がしっかり回復した。" } ],
+    [ { n:"ゆい", t:"先輩のデビュー公演の映像、研究しながら休憩しちゃった。" }, { n:"", t:"心も体もリフレッシュできた。" } ],
+    [ { n:"ゆい", t:"早めに寝よう。明日からまたレッスン頑張る。" }, { n:"", t:"よく眠れた。" } ]
+  ]
+};
+const ENDINGS = [
+  { key:"study", stat:"study", min:280, title:"特待生首席エンド", file:"media/end_study.mp4", text:"48週間、座学と実技の両立をやりきったゆいは首席で卒業し、特待生として系列事務所の育成枠に迎えられた。" },
+  { key:"dance", stat:"dance", min:280, title:"アイドルデビューエンド", file:"media/end_dance.mp4", text:"磨き上げたダンスが認められ、ゆいは5人組アイドルグループのメンバーとしてメジャーデビューした。" },
+  { key:"charm", stat:"charm", min:280, title:"モデルデビューエンド", file:"media/end_charm.mp4", text:"磨き上げた魅力が実を結び、ゆいは雑誌モデルとしてデビューした。" },
+  { key:"acting", stat:"acting", min:280, title:"女優デビューエンド", file:"media/end_acting.mp4", text:"磨き上げた演技力が認められ、ゆいは連続ドラマのレギュラーとして女優デビューした。" },
+  { key:"normal", stat:null, min:0, title:"卒業エンド", file:"media/end_normal.mp4", text:"デビューには届かなかったけれど、48週間やりきった経験は残った。ゆいはもう一年、レッスンを続けることを決めた。" }
+];
+
+let S = null;
+let queue = [];
+let busy = false;
+function newState() {
+  return { week:1, money:5000,
+    stats:{ study:0, charm:0, dance:0, acting:0, stam:80 },
+    fired:{}, unlocked:[], log:[], over:false, dlgCount:{} };
+}
+function tier() { return S.week <= 16 ? 1 : (S.week <= 32 ? 2 : 3); }
+function setStage(file) {
+  $("phFile").textContent = file;
+  const v = $("stageVideo");
+  v.style.display = "none"; v.removeAttribute("src"); v.load();
+  $("placeholder").style.display = "flex";
+  const probe = document.createElement("video");
+  probe.src = file; probe.muted = true; probe.loop = true;
+  probe.oncanplay = () => { v.src = file; v.style.display = "block"; $("placeholder").style.display = "none"; v.play().catch(()=>{}); };
+  probe.onerror = () => {};
+  probe.load();
+}
+function fmt(n) { return "¥" + n.toLocaleString("ja-JP"); }
+function statName(k) { return STAT_DEFS.find(d => d.key === k).name; }
+function nextMilestoneWeek() {
+  const ws = Object.keys(MILESTONES).map(Number).filter(w => w >= S.week);
+  return ws.length ? Math.min.apply(null, ws) : null;
+}
+function render(deltas) {
+  deltas = deltas || {};
+  $("weekBadge").innerHTML = `${Math.min(S.week, MAX_WEEK)}週目 <small>／ 全${MAX_WEEK}週</small>`;
+  $("moneyLabel").textContent = fmt(S.money);
+  const nm = nextMilestoneWeek();
+  $("nextMile").textContent = nm ? `${nm}週目（${statName(GROWTH.reduce((a,b)=> S.stats[a]>=S.stats[b]?a:b))} ${MILESTONES[nm]}以上）` : "―";
+  $("unlockLabel").textContent = S.unlocked.length + "本";
+  $("stats").innerHTML = STAT_DEFS.map(d => {
+    const max = d.max || 300, val = S.stats[d.key];
+    const pct = Math.max(0, Math.min(100, val / max * 100));
+    const dl = deltas[d.key] ? `<span class="delta ${deltas[d.key] > 0 ? "up" : "down"}">${deltas[d.key] > 0 ? "+" : ""}${deltas[d.key]}</span>` : "";
+    return `<div class="stat-row"><div class="r-top"><span class="dot" style="background:${d.color}"></span><span>${d.name}</span><span class="r-val">${val}${dl}</span></div><div class="bar"><i style="width:${pct}%;background:${d.color}"></i></div></div>`;
+  }).join("");
+  $("commands").innerHTML = COMMANDS.map((c, i) => {
+    let dis = "", lock = "";
+    if (S.over || busy) dis = "disabled";
+    if (c.cost && S.money < c.cost) { dis = "disabled"; lock = "所持金不足"; }
+    if (c.unlock && S.stats[c.unlock.stat] < c.unlock.val) { dis = "disabled"; lock = c.lockText; }
+    return `<button class="cmd ${c.cls}" data-i="${i}" ${dis}><div class="c-name">${c.name}</div><div class="c-big">${c.big}</div><div class="c-eff">${c.text}</div>${lock ? `<div class="c-lock">${lock}</div>` : ""}</button>`;
+  }).join("");
+  document.querySelectorAll(".cmd").forEach(b => b.onclick = () => doCommand(COMMANDS[+b.dataset.i]));
+  $("miniLog").innerHTML = S.log.slice(0, 5).map(l => `<div>${l}</div>`).join("") || "<div>まだ記録がありません</div>";
+  $("logBody").innerHTML = S.log.map(l => `<div>${l}</div>`).join("");
+}
+</script>
+
+<script>
+"use strict";
+function showEvent(ev, after) {
+  $("evTag").textContent = ev.tag || "EVENT";
+  $("evTitle").textContent = ev.title;
+  $("evText").textContent = ev.text;
+  const chip = $("evFile");
+  if (ev.file) {
+    chip.style.display = "inline-block";
+    chip.textContent = ev.file;
+    setStage(ev.file);
+    if (!S.unlocked.includes(ev.file)) S.unlocked.push(ev.file);
+  } else {
+    chip.style.display = "none";
+  }
+  const m = $("eventModal");
+  m.style.display = "flex";
+  $("evCard").onclick = e => {
+    e.stopPropagation();
+    m.style.display = "none";
+    if (ev.apply) { ev.apply(); }
+    render({});
+    after && after();
+  };
+}
+function showDialogue(lines, after) {
+  const box = $("dialogue");
+  box.style.display = "block";
+  let i = 0;
+  const draw = () => {
+    const L = lines[i];
+    if (L.n) { $("dlgName").textContent = L.n; $("dlgName").style.visibility = "visible"; }
+    else { $("dlgName").style.visibility = "hidden"; }
+    $("dlgText").textContent = L.t;
+    $("dlgNext").style.visibility = i < lines.length - 1 ? "visible" : "hidden";
+  };
+  draw();
+  box.onclick = () => {
+    i++;
+    if (i >= lines.length) { box.style.display = "none"; box.onclick = null; after && after(); }
+    else draw();
+  };
+}
+function processQueue() {
+  if (!queue.length) { finishWeek(); return; }
+  const item = queue.shift();
+  if (item.type === "event") showEvent(item.ev, processQueue);
+  else if (item.type === "dialogue") showDialogue(item.lines, processQueue);
+  else processQueue();
+}
+function doCommand(c) {
+  if (!S || S.over || busy) return;
+  busy = true;
+  if (c.cost) S.money -= c.cost;
+  if (c.money) S.money += c.money;
+  const deltas = {};
+  Object.keys(c.eff).forEach(k => {
+    let v = c.eff[k];
+    if (v > 0 && k !== "stam") v = Math.round(v * (0.85 + Math.random() * 0.3));
+    const before = S.stats[k];
+    const max = k === "stam" ? 100 : 300;
+    S.stats[k] = Math.max(0, Math.min(max, S.stats[k] + v));
+    deltas[k] = S.stats[k] - before;
+  });
+  setStage(`media/cmd_${c.key}_${tier()}.mp4`);
+  const effTxt = Object.keys(deltas).filter(k => deltas[k] !== 0).map(k => `${statName(k)} ${deltas[k] > 0 ? "+" : ""}${deltas[k]}`).join("、");
+  S.log.unshift(`${S.week}週目：${c.name}（${effTxt || "変化なし"}）`);
+  render(deltas);
+
+  queue = [];
+  if (S.stats.stam <= 0) {
+    queue.push({ type:"event", ev:{ tag:"WARNING", title:"体力の限界", file:"media/ev_collapse.mp4",
+      text:"レッスン中に倒れてしまった。\n数日休んで、体力は少し回復した。", apply:() => { S.stats.stam = 50; } } });
+  }
+  GROWTH.forEach(k => {
+    THRESHOLDS.forEach((th, ti) => {
+      const id = k + "_" + th;
+      if (S.stats[k] >= th && !S.fired[id]) {
+        S.fired[id] = true;
+        queue.push({ type:"event", ev:{ tag:"EVENT", title:`${statName(k)} ${th}到達`, file:`media/ev_${k}_${ti + 1}.mp4`, text:EV_TEXT[k][ti] } });
+        queue.push({ type:"dialogue", lines:TEACHER_ADVICE[k][ti] });
+      }
+    });
+  });
+  if (MILESTONES[S.week] !== undefined) {
+    const need = MILESTONES[S.week];
+    const top = GROWTH.reduce((a, b) => S.stats[a] >= S.stats[b] ? a : b);
+    if (S.stats[top] >= need) {
+      queue.push({ type:"event", ev:{ tag:"定期審査", title:`${S.week}週目の定期審査 ― 合格！`, file:`media/ev_test${S.week}.mp4`,
+        text:`${statName(top)}が基準（${need}）に到達した。\n定期審査は合格。特別ボーナスとして ¥2,000 を獲得した。`,
+        apply:() => { S.money += 2000; } } });
+      S.log.unshift(`${S.week}週目：定期審査に合格（${statName(top)} ${S.stats[top]}）`);
+    } else {
+      queue.push({ type:"event", ev:{ tag:"定期審査", title:`${S.week}週目の定期審査 ― 不合格`, file:null,
+        text:`一番高い${statName(top)}でも ${S.stats[top]}。基準の ${need} に届かなかった。\nご褒美はなし。次の審査までに育て直そう。` } });
+      S.log.unshift(`${S.week}週目：定期審査は不合格（${statName(top)} ${S.stats[top]}／基準 ${need}）`);
+    }
+  }
+  if (S.week % 8 === 4) {
+    const weak = GROWTH.reduce((a, b) => S.stats[a] <= S.stats[b] ? a : b);
+    const weakName = statName(weak);
+    queue.push({ type:"event", ev:{ tag:"相談室", title:`${weakName}の相談`, file:`media/ev_consult_${weak}.mp4`,
+      text:`放課後の相談室。ゆいは伸び悩む${weakName}について先生に相談した。\n「${CONSULT_TIP[weak]}」` } });
+    queue.push({ type:"dialogue", lines:[ { n:"先生", t:CONSULT_TIP[weak] }, { n:"ゆい", t:`分かりました！　${weakName}を重点的に頑張ります！` } ] });
+    S.log.unshift(`${S.week}週目：先生に${weakName}の相談をした`);
+  }
+  const cnt = S.dlgCount[c.key] || 0;
+  S.dlgCount[c.key] = cnt + 1;
+  const lines = WEEKLY[c.key][cnt % WEEKLY[c.key].length];
+  queue.push({ type:"dialogue", lines });
+  setTimeout(processQueue, 500);
+}
+function finishWeek() {
+  busy = false;
+  S.week++;
+  save();
+  if (S.week > MAX_WEEK) { S.over = true; render({}); showEnding(); return; }
+  render({});
+}
+function showEnding() {
+  let end = ENDINGS[ENDINGS.length - 1];
+  for (const e of ENDINGS) { if (e.stat && S.stats[e.stat] >= e.min) { end = e; break; } }
+  setStage(end.file);
+  if (!S.unlocked.includes(end.file)) S.unlocked.push(end.file);
+  $("endTitle").textContent = end.title;
+  $("endText").textContent = end.text + `\n最終パラメータ ― 学業${S.stats.study}／魅力${S.stats.charm}／ダンス${S.stats.dance}／演技${S.stats.acting}／所持金${fmt(S.money)}\n解放したイベント動画は ${S.unlocked.length} 本。周回してギャラリーを埋めよう。`;
+  $("endGallery").innerHTML = "解放済み：" + (S.unlocked.length ? S.unlocked.join("、") : "なし");
+  $("endScreen").style.display = "flex";
+  save();
+}
+function save() { if (S) localStorage.setItem("campus_sim_save_v4", JSON.stringify(S)); }
+function load() {
+  try { const raw = localStorage.getItem("campus_sim_save_v4"); if (!raw) return false; S = JSON.parse(raw); return true; }
+  catch (e) { return false; }
+}
+function startGame(fromSave) {
+  if (!fromSave) { S = newState(); }
+  busy = false; queue = [];
+  $("titleScreen").style.display = "none";
+  $("endScreen").style.display = "none";
+  $("galleryScreen").style.display = "none";
+  setStage("media/cmd_study_1.mp4");
+  render({});
+  if (S.over) showEnding();
+}
+$("btnStart").onclick = () => startGame(false);
+$("btnContinue").onclick = () => { if (load()) startGame(true); else startGame(false); };
+$("btnSave").onclick = () => { save(); };
+$("btnLoad").onclick = () => { if (load()) startGame(true); };
+$("btnTitle").onclick = () => { $("titleScreen").style.display = "flex"; };
+$("btnLog").onclick = () => { $("logPanel").style.display = "flex"; };
+$("logClose").onclick = () => { $("logPanel").style.display = "none"; };
+$("btnEndTitle").onclick = () => { $("endScreen").style.display = "none"; $("titleScreen").style.display = "flex"; };
+$("btnGallery").onclick = () => {
+  $("galleryBody").innerHTML = S && S.unlocked.length ? S.unlocked.map(f => `<div>${f}</div>`).join("") : "まだ解放されたイベントはありません。";
+  $("galleryScreen").style.display = "flex";
+};
+$("btnGalleryBack").onclick = () => { $("galleryScreen").style.display = "none"; };
+S = newState(); render({});
+</script>
+</body>
+</html>
