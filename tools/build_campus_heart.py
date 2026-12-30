@@ -23,10 +23,6 @@ CONFIG = [
     ["turn_label", "枠目", "ターンの呼び方（例: 日目 / ヶ月目）"],
     ["turn_unit", "週", "ターンの単位"],
     ["turn_en", "WEEK", "カレンダーの英字"],
-    ["start_money", 5000, "初期所持金"],
-    ["currency", "¥", "通貨記号"],
-    ["currency_suffix", 0, "1なら記号を後ろに付ける（例: 5,000G）"],
-    ["money_label", "活動費", ""],
     ["affection_label", "余力", ""],
     ["variance", 0, "growth パラメータの上がり幅の揺らぎ（0.15=±15%。0なら画面の計算式どおり）"],
     ["level_every", 5, "同じコマンドを何回実行するとLvが上がるか（0=Lvなし）"],
@@ -39,10 +35,10 @@ CONFIG = [
     ["ranks", "G,F,E,D,C,B,A,S", "パラメータの評価ランク（低→高）"],
     ["player", "teacher", "プレイヤーが操作する指導役の人物ID"],
     ["save_key", "campus_heart_v1", "セーブの保存名（ゲームごとに変える）"],
-    ["title_media", "media/heart_title.mp4", "タイトル画面の背景（動画か画像）"],
-    ["default_media", "media/heart_stage.jpg", "何も流れていない時のステージ"],
+    ["title_media", "heart_title.mp4", "タイトル画面の背景（動画か画像）"],
+    ["default_media", "heart_stage.jpg", "何も流れていない時のステージ"],
     ["intro_scene", "intro", "はじめから選んだ時に流す会話"],
-    ["bgm_url", "media/heart_bgm.mp3", "BGM（空欄なら無し）"],
+    ["bgm_url", "heart_bgm.mp3", "BGM（空欄なら無し）"],
     ["color_main", "#8e4fa3", "メインカラー（ウィンドウの縁・ボタン）"],
     ["color_sub", "#33334d", "文字の色"],
     ["color_accent", "#ffc4d6", "差し色（きらめき・強調）"],
@@ -52,6 +48,11 @@ CONFIG = [
     ["turns_per_month", 16, "1か月のターン数"],
     ["turns_per_week", 4, "毎週の指導枠数．この作品は4人各自に1枠"],
     ["year_label", "大学3年生", "暦の上に出す見出し（空欄可）"],
+]
+
+PLAYER_POINTS = [
+    ["id", "name", "short", "color", "min", "max", "initial", "description"],
+    ["# ID（英字。効果式・条件式で使う）", "# 名前（画面上部に表示）", "# 短い名前", "# 色", "# 最小", "# 最大", "# 初期値", "# 説明"],
 ]
 
 STATS = [
@@ -68,16 +69,16 @@ CHARACTERS = [
      "age", "height", "blood_type", "birthday", "likes", "dislikes", "hobby", "description"],
     ["# ID", "# 名前", "# よみ", "# 肩書き", "# プレイヤー操作役(1/0)", "# 顔画像URL", "# 立ち絵URL", "# 色", "# 個別の余力を表示(1/0)", "# 初期余力", "# 余力の上限",
      "# 年齢", "# 身長", "# 血液型", "# 誕生日", "# 好きなもの", "# 嫌いなもの", "# 趣味", "# 紹介文"],
-    ["misaki", "長谷川 美咲", "はせがわ みさき", "大学3年生／展示デザイン", 0, "media/heart_chara_misaki.png", "media/heart_stand_misaki.png", "#cf4178", 1, 85, 100,
+    ["misaki", "長谷川 美咲", "はせがわ みさき", "大学3年生／展示デザイン", 0, "heart_chara_misaki.png", "heart_stand_misaki.png", "#cf4178", 1, 85, 100,
      "21歳", "160cm", "A型", "5月12日", "カフェ巡り、文房具", "夜更かしの翌日", "展示レイアウト",
      "一年次から仲の良い4人組の一人。大学祭の展示企画をまとめている。"],
-    ["suzuka", "白鳥 涼香", "しらとり すずか", "大学3年生／写真", 0, "media/heart_chara_suzuka.png", "media/heart_stand_suzuka.png", "#6a5acd", 1, 85, 100,
+    ["suzuka", "白鳥 涼香", "しらとり すずか", "大学3年生／写真", 0, "heart_chara_suzuka.png", "heart_stand_suzuka.png", "#6a5acd", 1, 85, 100,
      "20歳", "168cm", "O型", "10月2日", "フィルムカメラ、夜景", "集合写真を撮られること", "夜の散歩",
      "構内の風景を撮り続けている。口数は少ないが観察眼が鋭い。"],
-    ["hina", "朝比奈 陽菜", "あさひな ひな", "大学3年生／ダンス", 0, "media/heart_chara_hina.png", "media/heart_stand_hina.png", "#b76406", 1, 85, 100,
+    ["hina", "朝比奈 陽菜", "あさひな ひな", "大学3年生／ダンス", 0, "heart_chara_hina.png", "heart_stand_hina.png", "#b76406", 1, 85, 100,
      "21歳", "159cm", "B型", "7月25日", "ダンス、カフェラテ", "じっとしていること", "振付作り",
      "4人組のムードメーカー。皆が疲れたとき真っ先に休憩を提案する。"],
-    ["kaede", "神楽坂 楓", "かぐらざか かえで", "大学3年生／取材と文章", 0, "media/heart_chara_kaede.png", "media/heart_stand_kaede.png", "#2f6fdb", 1, 85, 100,
+    ["kaede", "神楽坂 楓", "かぐらざか かえで", "大学3年生／取材と文章", 0, "heart_chara_kaede.png", "heart_stand_kaede.png", "#2f6fdb", 1, 85, 100,
      "21歳", "172cm", "AB型", "1月30日", "古書店、紅茶", "騒がしい場所", "読書と聞き書き",
      "サークルの記録係。取材相手への礼を欠かさない。"],
     ["teacher", "蒼井 悠人", "あおい ゆうと", "非常勤講師／メディア表現", 1, "", "", "#547080", 0, 0, 100,
@@ -93,27 +94,25 @@ HEROINES = [
 ]
 
 COMMANDS = [
-    ["id", "name", "sub", "color", "icon", "effects", "cost", "unlock", "lock_text", "visible", "scenes", "media_url", "description", "risk", "ui"],
-    ["# ID", "# 名前", "# 英字", "# 色", "# アイコン文字", "# 効果式", "# 費用", "# 解放条件", "# 未解放の表示", "# 表示条件", "# 会話（|区切り）", "# 動画・画像URL", "# 説明", "# 失敗率%（式）", "# 色調"],
+    ["id", "name", "sub", "color", "icon", "effects", "unlock", "lock_text", "visible", "scenes", "media_url", "description", "risk", "ui"],
+    ["# ID", "# 名前", "# 英字", "# 色", "# アイコン文字", "# 効果式", "# 解放条件", "# 未解放の表示", "# 表示条件", "# 会話（|区切り）", "# 動画・画像URL", "# 説明", "# 失敗率%（式）", "# 色調"],
 ]
 for slot, (person, name, skill, label, color, icon) in enumerate(HEROINES, 1):
     visible = f"slot=={slot}"
-    media = f"media/heart_cmd_{skill}_{{phase}}.mp4"
+    media = f"heart_cmd_{skill}_{{phase}}.mp4"
     COMMANDS += [
         [skill, f"{name}の{label}指導", "LESSON", color, icon, f"{skill}:+5, aff.{person}:-11",
-         0, "", "", visible, "", media, f"{name}の技能を伸ばす。余力の消費が大きい。", f"(25-aff.{person})*3", ""],
+         "", "", visible, "", media, f"{name}の技能を伸ばす。余力の消費が大きい。", f"(25-aff.{person})*3", ""],
         [f"{skill}_practice", f"{name}の復習", "REVIEW", color, "復", f"{skill}:+3, aff.{person}:-5",
-         120, "", "", visible, "", media, f"{name}が仲間と復習する。活動費120円、余力の消費が小さく失敗率0%。", "", ""],
+         "", "", visible, "", media, f"{name}が仲間と復習する。余力の消費が小さく失敗率0%。", "", ""],
         [f"{skill}_rest", f"{name}の休養", "REST", color, "休", f"aff.{person}:+42",
-         0, "", "", visible, "", "media/heart_cmd_rest.mp4", f"{name}の余力を42回復する。", "", ""],
+         "", "", visible, "", "heart_cmd_rest.mp4", f"{name}の余力を42回復する。", "", ""],
     ]
-COMMANDS.append(["work", "活動費を申請", "FUNDRAISING", "#966615", "費", "money:+3000",
-                 0, "", "", "", "", "media/heart_cmd_work_{phase}.mp4", "この枠で活動費を3,000円確保する。", "", ""])
 
 EVENT_HEAD = ["id", "timing", "condition", "once", "priority", "tag", "title", "text", "media_url", "effects", "scene", "character", "log", "goal", "style", "stamp"]
 EVENT_LABEL = ["# ID", "# 時機(after/turn_start)", "# 発生条件", "# 1回だけ(1/0)", "# 優先度(大が先)", "# タグ", "# 見出し", "# 本文", "# 動画・画像URL", "# 効果式", "# 続けて流す会話", "# この場面の人物", "# 記録に残す文", "# 目標として表示", "# 見た目", "# 判子の文字"]
 EVENTS = [
-    ["festival", "turn_start", "turn==81", 1, 60, "大学祭", "試作を公開する日", "大学祭の一角で、4人が試作を持ち寄った。来場者の感想は、本展示の準備に持ち帰る。", "media/heart_ev_festival.mp4", "design:+3, photo:+3, dance:+3, research:+3", "festival", "", "大学祭で試作を公開した", "", "", ""],
+    ["festival", "turn_start", "turn==81", 1, 60, "大学祭", "試作を公開する日", "大学祭の一角で、4人が試作を持ち寄った。来場者の感想は、本展示の準備に持ち帰る。", "heart_ev_festival.mp4", "design:+3, photo:+3, dance:+3, research:+3", "festival", "", "大学祭で試作を公開した", "", "", ""],
 ]
 for slot, (person, name, skill, label, color, icon) in enumerate(HEROINES, 1):
     EVENTS.append([f"pause_{person}", "after", f"slot=={slot} && aff.{person}<=0", 0, 100, "休養",
@@ -126,8 +125,8 @@ for week, minimum in PRACTICE_MILESTONES.items():
     total = "design+photo+dance+research"
     EVENTS += [
         [f"judge{week}_ok", "after", f"turn=={turn} && {total}>={minimum}", 1, 40, "活動報告",
-         f"{week}週目の活動報告 ― 通過", f"4人の技能の合計が基準の{minimum}に到達した。活動費に2,000円が加わった。",
-         "", "money:+2000", "", "", "活動報告が承認された", f"4人の技能の合計を{minimum}以上に", "judge", "通過"],
+         f"{week}週目の活動報告 ― 通過", f"4人の技能の合計が基準の{minimum}に到達した。",
+         "", "", "", "", "活動報告が承認された", f"4人の技能の合計を{minimum}以上に", "judge", "通過"],
         [f"judge{week}_ng", "after", f"turn=={turn} && {total}<{minimum}", 1, 40, "活動報告",
          f"{week}週目の活動報告 ― 次回へ", f"4人の技能の合計が基準の{minimum}に届かなかった。次回に向け、全員で練習を続けよう。",
          "", "", "", "", "活動報告を次回に持ち越した", "", "judge_ng", "次回へ"],
@@ -212,12 +211,6 @@ PRACTICE_SCENES = {
         ("休憩の時間にだけ、互いの仕事で困っていることを聞いた。", "suzuka:写真を順に並べるの、今週は人の意見を聞きたい。", "hina:じゃあ私が見る。代わりに最後の振りを一回見てくれる？", "感想を言う前に、どこを見てほしいか一人ずつ確かめた。"),
         ("誰かが遅れても回るように、当日の役割を交代して練習した。", "hina:受付って、立ちっぱなしだと大変。椅子はもう一脚出そう。", "suzuka:受付の間は私が運ぶよ。写真の順番だけ紙に置いておく。", "四人が順番に座れる時間を、当日の予定に書き足した。"),
     ],
-    "work": [
-        ("蒼井先生と四人は、印刷費の見積もりを机に並べた。", "teacher:何にいくら必要か、前の申請から変わったところを教えて。", "misaki:来場者用の案内を増やしたいです。試作は白黒でも読めました。", "見積もりを一枚にまとめ、サークルの活動費に申請を出した。"),
-        ("練習室に備え付けられた音響の型を四人で確認した。", "hina:この機種なら接続するケーブルだけで足ります。", "teacher:じゃあ機材一式の見積もりは取り下げよう。必要なものが分かってよかった。", "蒼井先生が申請を通し、ケーブルの予算が確保された。"),
-        ("配布物の印刷をまとめて頼むと、少し費用を抑えられそうだった。", "kaede:文章を先に締め切れば、写真と同じ日に渡せます。", "suzuka:じゃあ私も撮り足す日は一日だけにして、並べる時間を取る。", "蒼井先生は新しい日程で印刷費の申請を出した。"),
-        ("次の合同制作で使う紙を、四人で数え直した。", "hina:今日は買う数を決めたい。いちばん多く使う日の分が残ってる？", "teacher:足りない分を確保できるよ。使う日を教えてくれると申請しやすい。", "必要な材料を確認し、活動費に追加分が入った。"),
-    ],
     "rest": [
         ("四人はサークル棟を出て、午後のカフェでしばらく休んだ。", "hina:今日は予定の話をしないで、ケーキを食べる回ね。", "misaki:賛成。じゃあそこだけは、みんな揃ってから始めよう。", "食器を返す頃には、表情も声も少しゆっくりになっていた。"),
         ("雨の週は集合をやめ、夜に一言ずつ近況を送った。", "hina:私は昼過ぎまで寝てた。今は元気。", "misaki:私も今日は休めた。返事は明日でもいいよ。", "残りの二人からも短い返事が来たところで、連絡を閉じた。"),
@@ -237,8 +230,6 @@ PRACTICE_FEEDBACK = {
                  "何を先に見るか伝わる文になったね。文字数より、一度で分かるかを大事にしよう。", "読む人の時間に合わせた分け方だね。離れた所からも見出しが分かるか試そう。"),
     "team": ("互いに説明できれば、当日質問されても助け合えるね。", "どちらも少しずつ位置を変えたから、作品が一緒に見られるね。",
              "どこを見てほしいか伝えてから聞くと、次に試しやすい意見になるね。", "全員が休める当番表になったね。代わる時間を入口にも置いておこう。"),
-    "work": ("買ったものは共通の箱に入れ、次は誰でも数えられるようにした。", "ケーブルが届いたら、短い音を一つ流して確かめる予定にした。",
-             "先に提出できた原稿の分だけ、試し刷りの時間を取れるようになった。", "数えた紙は使う週ごとに束ね、あとで探す時間を減らした。"),
     "rest": ("翌週の予定を決める話は、全員の休みが終わってから再開した。", "朝から作業していた時より、次に集まった日の話し始めが軽かった。",
              "気がつくと、帰り道まで映画の話だけで歩けた。", "次に全員が来た日は、残した紙を箱から出すところから始めた。"),
 }
@@ -256,9 +247,6 @@ def build_practice_scenes(command_id, group, coach):
 
 for command in COMMANDS[2:]:
     command_id = command[0]
-    if command_id == "work":
-        command[10] = build_practice_scenes(command_id, "work", False)
-        continue
     skill, _, kind = command_id.partition("_")
     if kind == "rest":
         person, name, *_ = next(student for student in HEROINES if student[2] == skill)
@@ -269,9 +257,9 @@ for command in COMMANDS[2:]:
             SCENES.extend(scene(scene_id,
                 f"{name}は今週の指導を休み、仲間と無理なく過ごした。",
                 *lines[1:], feedback))
-        command[10] = "|".join(scene_ids)
+        command[9] = "|".join(scene_ids)
     else:
-        command[10] = build_practice_scenes(command_id, skill if not kind else "team", True)
+        command[9] = build_practice_scenes(command_id, skill if not kind else "team", True)
 
 SCENES += scene("festival",
     "hina:ここで足音を出すから、通りがかった人の反応を見ておいて。",
@@ -677,39 +665,43 @@ HELP = [
     ["項目", "書き方", "例"],
     ["シートの決まり", "1行目=列名（英字・変更しない）、2行目=#で始まる説明、3行目以降=データ。#で始まる行は無視", ""],
     ["指導枠", "config の turns_per_week=4 で週4枠。commands の visible に slot==1 から slot==4 を指定", "slot==2"],
-    ["条件式", "パラメータID・turn・money・top（育成対象の最大値）・aff.人物ID・flag.名前・seen.イベントID（発生回数）・cmd.コマンドID（実行回数）・rand（0〜99）を >= <= == != > < で比べ、&& || ! と () でつなぐ", "turn==6 && top>=60"],
+    ["条件式", "パラメータID・主人公のポイントID・turn・top（育成対象の最大値）・aff.人物ID・flag.名前・seen.イベントID（発生回数）・cmd.コマンドID（実行回数）・rand（0〜99）を >= <= == != > < で比べ、&& || ! と () でつなぐ", "turn==6 && top>=60"],
     ["効果式", "対象:値 をカンマ区切り。+/-は増減、=は代入、*は倍。end:エンディングID で強制終了", "design:+5, aff.misaki:-11"],
-    ["文章の差し込み", "{人物ID}→名前、{人物ID.列名}→その項目、{turn}{money}{top}（最も高い能力の名前）{top_value}（その値）{パラメータID}{aff.人物ID}", "4人は{turn}週目を迎えた"],
+    ["文章の差し込み", "{人物ID}→名前、{人物ID.列名}→その項目、{turn}{top}（最も高い能力の名前）{top_value}（その値）{パラメータID}{aff.人物ID}", "4人は{turn}週目を迎えた"],
     ["イベントの見た目", "style 列: warning（警告）/ love（人物・色はcharacterの色）/ judge（赤い判子）/ judge_ng（青い判子）/ levelup（紙吹雪）。stamp 列に判子の文字", "judge / 合格"],
     ["時機", "timing 列: after（行動の後に判定）/ turn_start（ターンが変わった直後に判定）", "turn_start"],
-    ["メディアURL", "media/ からの相対パス、または https:// のURL。拡張子 mp4/webm/mov は動画、それ以外は画像。{phase} は時期の番号に置き換わる", "media/heart_cmd_photo_{phase}.mp4"],
+    ["メディアURL", "ファイル名だけを書くと、media/ の中のシート名と同じフォルダから読む（config→media/config/、characters→media/characters/、commands・events・scenes・endings も同じ）。media/ で始まる指定や https:// の URL はそのまま使う。拡張子 mp4/webm/mov は動画、それ以外は画像。{phase}（時期の番号）と {turn}（ターン番号）が使えるのは commands・events・scenes・endings の media_url だけ。config の素材・人物画像・portrait には実際のファイル名を書く", "heart_cmd_photo_{phase}.mp4"],
     ["人物のプロフィール", "characters に列を足すと、その列はそのままプロフィール項目として表示される（2行目の説明が見出しになる）", "列 favorite_food / 2行目 # 好物"],
     ["イベントの順番", "priority が大きい順に判定。選択肢つきイベントは選んだ後に残りを判定", ""],
     ["エンディング", "最終ターン後、priority の大きい順に条件を見て最初に当てはまったもの。条件空欄が受け皿", ""],
     ["大人向け追記枠", "scenes の【大人向け追記枠】の行に、大人向けシーンの本文を各自で書き足す（行を増やして複数行でも可）", ""],
+    ["主人公のポイント", "player_points シートに1行1ポイントで書く（主人公＝config の player 自身のポイント）。画面上部に名前と値を常に表示。効果式で増減（teach:+3）、条件式で判定（events の condition に teach>=10 と書くと、たまった時にイベントが起きる。once=1 で1回だけ）。stats・人物と同じ id は使えない", "teach:+3 / teach>=10"],
 ]
 
 
 def media_list():
     urls = set()
+
+    def add(sheet, name):
+        for p in ((1, 2, 3) if "{phase}" in name else (None,)):
+            urls.add(f"media/{sheet}/" + (name if p is None else name.replace("{phase}", str(p))))
+
     for r in CONFIG[2:]:
         if r[0] in ("title_media", "default_media", "bgm_url") and r[1]:
-            urls.add(r[1])
+            add("config", r[1])
     for r in CHARACTERS[2:]:
-        urls.update(url for url in r[5:7] if url)
+        for name in r[5:7]:
+            if name:
+                add("characters", name)
     for r in COMMANDS[2:]:
-        u = r[11]
-        if "{phase}" in u:
-            for p in (1, 2, 3):
-                urls.add(u.replace("{phase}", str(p)))
-        elif u:
-            urls.add(u)
+        if r[11]:
+            add("commands", r[11])
     for r in EVENTS:
         if r[8]:
-            urls.add(r[8])
+            add("events", r[8])
     for r in ENDINGS[2:]:
         if r[5]:
-            urls.add(r[5])
+            add("endings", r[5])
     rows = [["path", "kind", "note"], ["# 置く場所", "# 種類", "# メモ"]]
     for u in sorted(urls):
         kind = "動画" if u.lower().endswith((".mp4", ".webm", ".mov")) else ("音声" if u.lower().endswith((".mp3", ".ogg", ".wav")) else "画像")
@@ -717,10 +709,12 @@ def media_list():
     return rows
 
 
+
 SHEETS = {
     "bonuses": BONUSES,
     "config": CONFIG,
     "stats": STATS,
+    "player_points": PLAYER_POINTS,
     "characters": CHARACTERS,
     "commands": COMMANDS,
     "events": [EVENT_HEAD, EVENT_LABEL] + EVENTS,
@@ -759,7 +753,7 @@ def write_xlsx(path):
         if name == "config":
             ws.row_dimensions[6].height = 43
         layout = {
-            "commands": ("K", 38, 48),
+            "commands": ("J", 38, 48),
             "events": ("H", 59, 45),
             "scenes": ("C", 67, 36),
             "choices": (None, 0, 35),

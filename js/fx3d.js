@@ -1,7 +1,6 @@
 /*
  * Fx3D — Three.js の背景演出
- *  - つやのあるハートと星がゆっくり漂う（タイトルのみ。マウスで視差）
- *  - 花びら（InstancedMesh）が舞う
+ *  - タイトルだけ花びら（InstancedMesh）が舞う
  *  - burst(x, y, colors) で紙吹雪
  *  - mood("title" | "game" | "event" | "ending") で雰囲気を切り替え
  */
@@ -19,42 +18,6 @@
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
     camera.position.set(0, 0, 30);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd9cbb5, 1.1));
-    const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(8, 14, 10); scene.add(sun);
-
-    const ink = new THREE.Color(palette.ink);
-    const colors = [palette.main, palette.accent, palette.sub2 || "#4cc3d9", "#ffffff"].map(c => new THREE.Color(c));
-
-    /* ---- 漂うハートと星（タイトル用） ---- */
-    const heart = new THREE.Shape();
-    heart.moveTo(0, -1.1);
-    heart.bezierCurveTo(-0.4, -0.7, -1.4, -0.2, -1.4, 0.45);
-    heart.bezierCurveTo(-1.4, 1.1, -0.6, 1.35, 0, 0.75);
-    heart.bezierCurveTo(0.6, 1.35, 1.4, 1.1, 1.4, 0.45);
-    heart.bezierCurveTo(1.4, -0.2, 0.4, -0.7, 0, -1.1);
-    const star = new THREE.Shape();
-    for (let k = 0; k < 10; k++) {
-      const r = k % 2 ? 0.55 : 1.3, a = Math.PI / 2 + k * Math.PI / 5;
-      k ? star.lineTo(Math.cos(a) * r, Math.sin(a) * r) : star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    const ext = { depth: 0.45, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.18, bevelSegments: 4, curveSegments: 16 };
-    const geos = [new THREE.ExtrudeGeometry(heart, ext), new THREE.ExtrudeGeometry(star, ext)];
-    geos.forEach(g => g.center());
-    const shapes = [];
-    const group = new THREE.Group(); scene.add(group);
-    const SHAPES = reduce ? 5 : 12;
-    for (let i = 0; i < SHAPES; i++) {
-      const g = geos[i % 3 === 2 ? 1 : 0];
-      const mat = new THREE.MeshPhongMaterial({ color: colors[i % 3], shininess: 90, specular: 0xffffff, transparent: true, opacity: 0.95 });
-      const mesh = new THREE.Mesh(g, mat);
-      const side = i % 2 ? 1 : -1;
-      mesh.position.set(side * (11 + Math.random() * 9), (Math.random() - 0.5) * 22, -6 - Math.random() * 18);
-      const s = 0.6 + Math.random() * 0.9; mesh.scale.setScalar(s);
-      mesh.userData = { spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(0.5),
-        base: mesh.position.clone(), phase: Math.random() * 6.28 };
-      group.add(mesh); shapes.push(mesh);
-    }
-
     /* ---- 花びら ---- */
     const petalShape = new THREE.Shape();
     petalShape.moveTo(0, 0); petalShape.bezierCurveTo(0.35, 0.25, 0.4, 0.75, 0, 1); petalShape.bezierCurveTo(-0.4, 0.75, -0.35, 0.25, 0, 0);
@@ -63,6 +26,10 @@
     const PETALS = reduce ? 40 : 140;
     const petalMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
     const petals = new THREE.InstancedMesh(petalGeo, petalMat, PETALS);
+    petals.count = Math.floor(PETALS * 0.6);
+    petals.visible = false;
+    let titlePetals = false;
+    let petalsPaused = false;
     const pData = [];
     const dummy = new THREE.Object3D();
     const petalColor = new THREE.Color(palette.petal || "#ffb7c5");
@@ -79,22 +46,24 @@
     const conf = new THREE.InstancedMesh(confGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CONF);
     conf.frustumCulled = false;
     const cData = [];
-    for (let i = 0; i < CONF; i++) { cData.push({ life: 0 }); conf.setColorAt(i, colors[0]); }
+    const confColor = new THREE.Color(palette.main);
+    for (let i = 0; i < CONF; i++) { cData.push({ life: 0 }); conf.setColorAt(i, confColor); }
     scene.add(conf);
     let confCursor = 0;
 
-    const state = { speed: 1, petalAmount: 1, shape: 1, mouseX: 0, mouseY: 0, targetX: 0, targetY: 0, running: true };
-    root.addEventListener("pointermove", e => {
-      state.targetX = (e.clientX / root.innerWidth - 0.5) * 2;
-      state.targetY = (e.clientY / root.innerHeight - 0.5) * 2;
-    });
+    const state = { speed: 1, running: true };
 
     function resize() {
       const w = root.innerWidth, h = root.innerHeight;
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     }
     root.addEventListener("resize", resize); resize();
-    document.addEventListener("visibilitychange", () => { state.running = !document.hidden; if (state.running) loop(); });
+    let frameId = 0; // 予約中のフレーム（0 は予約なし）
+    document.addEventListener("visibilitychange", () => {
+      state.running = !document.hidden;
+      if (!state.running) { if (frameId) cancelAnimationFrame(frameId); frameId = 0; }
+      else if (!frameId) loop();
+    });
 
     // 画面座標 → z=0 平面上の座標
     function screenToWorld(x, y) {
@@ -121,41 +90,39 @@
 
     function mood(name) {
       const G = root.gsap;
-      // shape: ハートと星の濃さ（タイトルだけ見せる）、front: 画面の手前に重ねるか（イベントとエンディングの紙吹雪・花びら）
-      const cfg = { title: { z: 26, speed: 1.0, petal: 0.6, shape: 0.85, front: 1 }, game: { z: 32, speed: 0.6, petal: 0.16, shape: 0, front: 1 },
-        event: { z: 22, speed: 2.0, petal: 0.6, shape: 0, front: 1 }, ending: { z: 20, speed: 0.5, petal: 1.4, shape: 0, front: 1 } }[name] || { z: 30, speed: 1, petal: 1, shape: 0, front: 0 };
+      const cfg = { title: { z: 26, speed: 1.0, front: 1 }, game: { z: 32, speed: 0.6, front: 1 },
+        event: { z: 22, speed: 2.0, front: 1 }, ending: { z: 20, speed: 0.5, front: 1 } }[name] || { z: 30, speed: 1, front: 0 };
+      titlePetals = name === "title";
+      petals.visible = titlePetals && !petalsPaused;
       canvas.style.zIndex = cfg.front ? 75 : 0;
-      if (G) { G.to(camera.position, { z: cfg.z, duration: 1.6, ease: "power3.inOut" }); G.to(state, { speed: cfg.speed, petalAmount: cfg.petal, shape: cfg.shape, duration: 1.2 }); }
-      else { camera.position.z = cfg.z; state.speed = cfg.speed; state.petalAmount = cfg.petal; state.shape = cfg.shape; }
+      if (G) { G.to(camera.position, { z: cfg.z, duration: 1.6, ease: "power3.inOut" }); G.to(state, { speed: cfg.speed, duration: 1.2 }); }
+      else { camera.position.z = cfg.z; state.speed = cfg.speed; }
+    }
+
+    function pausePetals(paused) {
+      petalsPaused = paused;
+      petals.visible = titlePetals && !paused;
     }
 
     const clock = new THREE.Clock();
     function loop() {
+      frameId = 0;
       if (!state.running) return;
-      requestAnimationFrame(loop);
+      frameId = requestAnimationFrame(loop);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
-      state.mouseX += (state.targetX - state.mouseX) * 0.04;
-      state.mouseY += (state.targetY - state.mouseY) * 0.04;
-      group.rotation.y = state.mouseX * 0.12; group.rotation.x = state.mouseY * 0.06;
-      group.visible = state.shape > 0.01;
-      shapes.forEach(m => {
-        const u = m.userData;
-        m.material.opacity = 0.95 * state.shape;
-        m.rotation.x += u.spin.x * dt * state.speed; m.rotation.y += u.spin.y * dt * state.speed; m.rotation.z += u.spin.z * dt * state.speed;
-        m.position.y = u.base.y + Math.sin(t * 0.5 + u.phase) * 1.2;
-      });
-      const visible = Math.floor(PETALS * Math.min(1, state.petalAmount));
-      for (let i = 0; i < PETALS; i++) {
-        const d = pData[i];
-        d.y -= d.vy * dt * state.speed * 2.2; d.x += Math.sin(t * 0.8 + d.sway) * dt * 1.4; d.r += dt * state.speed;
-        if (d.y < -24) { d.y = 24; d.x = (Math.random() - 0.5) * 60; }
-        dummy.position.set(d.x, d.y, d.z);
-        dummy.rotation.set(d.r, d.r * 0.7, d.r * 0.3);
-        dummy.scale.setScalar(i < visible ? d.s : 0.0001);
-        dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix);
+      if (petals.visible) {
+        for (let i = 0; i < petals.count; i++) {
+          const d = pData[i];
+          d.y -= d.vy * dt * state.speed * 2.2; d.x += Math.sin(t * 0.8 + d.sway) * dt * 1.4; d.r += dt * state.speed;
+          if (d.y < -24) { d.y = 24; d.x = (Math.random() - 0.5) * 60; }
+          dummy.position.set(d.x, d.y, d.z);
+          dummy.rotation.set(d.r, d.r * 0.7, d.r * 0.3);
+          dummy.scale.setScalar(d.s);
+          dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix);
+        }
+        petals.instanceMatrix.needsUpdate = true;
       }
-      petals.instanceMatrix.needsUpdate = true;
       for (let i = 0; i < CONF; i++) {
         const d = cData[i];
         if (d.life > 0) {
@@ -172,17 +139,16 @@
     loop();
 
     function setPalette(p) {
-      shapes.forEach((m, i) => m.material.color.set([p.main, p.accent, p.sub2 || "#4cc3d9"][i % 3]));
       petalMat.color && petals.instanceColor && (() => {
         const pc = new THREE.Color(p.petal || "#ffb7c5");
         for (let i = 0; i < PETALS; i++) petals.setColorAt(i, pc.clone().offsetHSL(0, 0, (Math.random() - 0.5) * 0.12));
         petals.instanceColor.needsUpdate = true;
       })();
     }
-    return { burst, mood, setPalette, ok: true };
+    return { burst, mood, pausePetals, setPalette, ok: true };
   }
 
-  function stub() { return { burst() {}, mood() {}, setPalette() {}, ok: false }; }
+  function stub() { return { burst() {}, mood() {}, pausePetals() {}, setPalette() {}, ok: false }; }
 
   root.Fx3D = { create };
 })(window);

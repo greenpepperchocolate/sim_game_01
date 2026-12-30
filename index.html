@@ -6,8 +6,9 @@
 <title>SIM ENGINE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/game-ui.css">
 </head>
 <body>
 <canvas id="bg3d" aria-hidden="true"></canvas>
@@ -21,6 +22,7 @@
       <div id="stageFrame">
         <div id="stageMedia"></div>
         <div id="stagePh" class="placeholder"></div>
+        <div id="stageLoading" role="status">読み込み中</div>
       </div>
     </div>
     <div id="stageTag"><span id="stageTagText"></span></div>
@@ -28,7 +30,7 @@
     <!-- 立ち絵 -->
     <div id="portrait"></div>
 
-    <!-- 上：暦・所持金・メニュー -->
+    <!-- 上：暦・主人公のポイント・メニュー -->
     <header id="hud">
       <div id="calendar" class="win">
         <div class="cal-year" id="calHead"></div>
@@ -40,20 +42,20 @@
         <div class="hud-phase"><span id="hudPhase"></span><span id="hudGoal"></span></div>
         <div id="turnTrack"><i id="turnTrackFill"></i></div>
       </div>
-      <div id="wallet" class="win"><small id="walletLabel">所持金</small><b id="walletVal">¥0</b></div>
-      <nav id="menu">
-        <button data-act="people" title="人物 (P)"><i>♥</i>人物</button>
-        <button data-act="gallery" title="ギャラリー (G)"><i>✿</i>アルバム</button>
-        <button data-act="log" title="記録 (L)"><i>✎</i>日記</button>
-        <button data-act="save" title="セーブ / ロード (S)"><i>★</i>セーブ</button>
-        <button data-act="sound" id="btnSound" title="音 (M)"><i>♪</i>音 OFF</button>
-        <button data-act="title" title="タイトル"><i>⌂</i>タイトル</button>
+      <!-- 主人公のポイント（Excel の player_points シート）。1件も無い時は出さない -->
+      <div id="playerPts" class="win" hidden></div>
+      <nav id="menu" aria-label="ゲームメニュー">
+        <button data-act="people" title="人物 (P)"><i class="menu-icon" aria-hidden="true" data-icon="people"></i>人物</button>
+        <button data-act="gallery" title="アルバム (G)"><i class="menu-icon" aria-hidden="true" data-icon="gallery"></i>アルバム</button>
+        <button data-act="save" title="セーブ / ロード (S)"><i class="menu-icon" aria-hidden="true" data-icon="save"></i>セーブ</button>
+        <button data-act="sound" id="btnSound" title="音 (M)" aria-pressed="true"><i class="menu-icon" aria-hidden="true" data-icon="sound"></i><span>音 ON</span></button>
+        <button data-act="title" title="タイトル"><i class="menu-icon" aria-hidden="true" data-icon="home"></i>タイトル</button>
       </nav>
     </header>
 
-    <!-- 左：主人公のパラメータ -->
+    <!-- 左：選んだ生徒のパラメータ -->
     <aside id="heroCard" class="win">
-      <div class="win-title">STATUS</div>
+      <div class="win-title">ステータス</div>
       <div class="hero-head">
         <div id="heroPhoto" class="photo"></div>
         <div><div id="heroName"></div><div id="heroRole"></div></div>
@@ -67,22 +69,31 @@
         <div class="win-title" id="relTitle">HEART</div>
         <div id="relList"></div>
       </div>
-      <div class="win" id="logSheet">
-        <div class="win-title">DIARY</div>
-        <ol id="miniLog"></ol>
-      </div>
     </aside>
 
     <!-- 行動中・会話中：映像の上に薄く重ねるHUD -->
-    <div id="sceneGauge"></div>
+    <aside id="scenePoints" aria-label="育成ポイント合計" tabindex="0" hidden>
+      <ul id="scenePointList"></ul>
+    </aside>
     <aside id="sceneHud"></aside>
     <div id="scoreBoard"></div>
-    <div id="preview"></div>
+
+    <div id="studentStage" hidden>
+      <div id="studentPicker" role="group" aria-label="育成する生徒"></div>
+    </div>
 
     <!-- 下：コマンド -->
-    <footer id="cmdWrap">
-      <div class="cmd-head"><span>今週はどうする？</span></div>
-      <div id="cmdBar"></div>
+    <footer id="cmdWrap" aria-labelledby="cmdTitle">
+      <div class="cmd-head"><h2 id="cmdTitle"></h2></div>
+      <p id="cmdEmpty" hidden>この生徒に使えるコマンドがありません。</p>
+      <div id="cmdBoard" hidden>
+        <section id="cmdDetails" aria-label="行動の詳細" tabindex="-1" hidden>
+          <button type="button" id="cmdCloseDetails" aria-label="行動の詳細を閉じる">×</button>
+          <div id="cmdSummary"></div>
+          <p id="cmdAvailability"></p>
+        </section>
+        <div id="cmdBar" role="group" aria-label="行動一覧"></div>
+      </div>
     </footer>
 
     <!-- 下：メッセージウィンドウ -->
@@ -90,6 +101,7 @@
       <div id="dlgName"></div>
       <p id="dlgText"></p>
       <div id="dlgNext">▼</div>
+      <audio id="dlgVoice" preload="auto" hidden></audio>
     </div>
     <div id="choices"></div>
   </section>
@@ -117,7 +129,7 @@
   </div>
 
   <!-- ================= タイトル ================= -->
-  <section id="titleView" class="view active">
+  <section id="titleView" class="view active loading-background">
     <div id="titleMedia"></div>
     <div id="titleSky" aria-hidden="true"></div>
     <div id="titleInner">
@@ -128,11 +140,11 @@
         <li><button data-act="new">はじめから</button></li>
         <li><button data-act="continue" id="btnContinue">つづきから</button></li>
         <li><button data-act="gallery">アルバム</button></li>
-        <li><button data-act="data">ゲームデータ</button></li>
+        <li class="admin-only"><button data-act="data">ゲームデータ</button></li>
       </ul>
       <p id="titleIntro"></p>
     </div>
-    <div id="dataBadge"></div>
+    <div id="dataBadge" class="admin-only"></div>
     <div id="titleFoot">↑↓ で選択 ／ Enter で決定</div>
   </section>
 
@@ -154,14 +166,21 @@
   </section>
 
   <!-- ================= 各種パネル ================= -->
-  <div id="panel" class="layer">
+  <div id="panel" class="layer" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
     <div id="panelBox" class="win">
       <div id="panelHead"><h2 id="panelTitle"></h2><button id="panelClose" title="閉じる (Esc)">✕</button></div>
       <div id="panelTabs"></div>
       <div id="panelBody"></div>
     </div>
   </div>
-  <div id="viewer" class="layer"><div id="viewerBox"></div></div>
+  <div id="viewer" class="layer" role="dialog" aria-modal="true" aria-label="素材プレビュー" tabindex="-1">
+    <div id="viewerBox"></div>
+    <fieldset id="viewerSeek" aria-label="再生位置" hidden disabled>
+      <button type="button" class="btn" data-video-seek="-10">10秒戻す</button>
+      <button type="button" class="btn" data-video-seek="10">10秒進む</button>
+    </fieldset>
+    <button type="button" id="viewerClose" class="btn">閉じる（Esc）</button>
+  </div>
   <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.ods" hidden>
 </div>
 

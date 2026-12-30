@@ -24,10 +24,6 @@ CONFIG = [
     ["turn_label", "枠目", "ターンの呼び方（例: 日目 / ヶ月目）"],
     ["turn_unit", "週", "ターンの単位"],
     ["turn_en", "WEEK", "カレンダーの英字"],
-    ["start_money", 5000, "初期所持金"],
-    ["currency", "¥", "通貨記号"],
-    ["currency_suffix", 0, "1なら記号を後ろに付ける（例: 5,000G）"],
-    ["money_label", "活動費", ""],
     ["affection_label", "個別の余力", ""],
     ["variance", 0, "growth パラメータの上がり幅の揺らぎ（0.15=±15%。0なら画面の計算式どおり）"],
     ["level_every", 5, "同じコマンドを何回実行するとLvが上がるか（0=Lvなし）"],
@@ -40,10 +36,10 @@ CONFIG = [
     ["ranks", "G,F,E,D,C,B,A,S", "パラメータの評価ランク（低→高）"],
     ["player", "teacher", "プレイヤーが操作する指導役の人物ID"],
     ["save_key", "campus_lesson_teacher_v2", "セーブの保存名（ゲームごとに変える）"],
-    ["title_media", "media/title.mp4", "タイトル画面の背景（動画か画像）"],
-    ["default_media", "media/stage_default.jpg", "何も流れていない時のステージ"],
+    ["title_media", "school_title.mp4", "タイトル画面の背景（動画か画像）"],
+    ["default_media", "stage_default.jpg", "何も流れていない時のステージ"],
     ["intro_scene", "intro", "はじめから選んだ時に流す会話"],
-    ["bgm_url", "media/bgm.mp3", "BGM（空欄なら無し）"],
+    ["bgm_url", "bgm.mp3", "BGM（空欄なら無し）"],
     ["color_main", "#ff6f9f", "メインカラー（ウィンドウの縁・ボタン）"],
     ["color_sub", "#4b3a6e", "文字の色"],
     ["color_accent", "#ffd95a", "差し色（きらめき・強調）"],
@@ -53,6 +49,11 @@ CONFIG = [
     ["turns_per_month", 16, "1か月のターン数"],
     ["turns_per_week", 4, "毎週の指導枠数．この作品は4人各自に1枠"],
     ["year_label", "高校1年生", "暦の上に出す見出し（空欄可）"],
+]
+
+PLAYER_POINTS = [
+    ["id", "name", "short", "color", "min", "max", "initial", "description"],
+    ["# ID（英字。効果式・条件式で使う）", "# 名前（画面上部に表示）", "# 短い名前", "# 色", "# 最小", "# 最大", "# 初期値", "# 説明"],
 ]
 
 STATS = [
@@ -69,16 +70,16 @@ CHARACTERS = [
      "age", "height", "blood_type", "birthday", "likes", "dislikes", "hobby", "description"],
     ["# ID", "# 名前", "# よみ", "# 肩書き", "# プレイヤー操作役(1/0)", "# 顔画像URL", "# 立ち絵URL", "# 色", "# 個別の余力を表示(1/0)", "# 初期余力", "# 余力の上限",
      "# 年齢", "# 身長", "# 血液型", "# 誕生日", "# 好きなもの", "# 嫌いなもの", "# 趣味", "# 紹介文"],
-    ["yui", "佐倉 ゆい", "さくら ゆい", "同じ高校の1年生／展示デザイン", 0, "media/chara_yui.png", "media/stand_yui.png", "#cf4178", 1, 85, 100,
+    ["yui", "佐倉 ゆい", "さくら ゆい", "同じ高校の1年生／展示デザイン", 0, "chara_yui.png", "stand_yui.png", "#cf4178", 1, 85, 100,
      "15歳", "158cm", "A型", "4月3日", "いちごタルト、古着屋めぐり", "雷、早起き", "装丁とレイアウト",
      "4人でよく行く学食のメニューを描き直したことから、展示デザインに興味を持った。"],
-    ["ren", "神崎 蓮", "かんざき れん", "同じ高校の1年生／写真", 0, "media/chara_ren.png", "media/stand_ren.png", "#6a5acd", 1, 85, 100,
+    ["ren", "神崎 蓮", "かんざき れん", "同じ高校の1年生／写真", 0, "chara_ren.png", "stand_ren.png", "#6a5acd", 1, 85, 100,
      "15歳", "178cm", "O型", "11月20日", "ブラックコーヒー、夜の散歩", "人混み、甘すぎるもの", "風景写真",
      "目立つ場面より、見慣れた道の変化を撮るのが好き。写真の選び方で仲間の意見を聞くようになった。"],
-    ["hikari", "水瀬 ひかり", "みなせ ひかり", "同じ高校の1年生／ダンス", 0, "media/chara_hikari.png", "media/stand_hikari.png", "#b76406", 1, 85, 100,
+    ["hikari", "水瀬 ひかり", "みなせ ひかり", "同じ高校の1年生／ダンス", 0, "chara_hikari.png", "stand_hikari.png", "#b76406", 1, 85, 100,
      "15歳", "162cm", "B型", "7月7日", "カラオケ、タピオカ", "ホラー映画", "ダンス",
      "歩道の白線や信号の音から振付を思いつく。4人が疲れたとき、一番に休みの提案をする。"],
-    ["kazuki", "柊 一樹", "ひいらぎ かずき", "同じ高校の1年生／取材と文章", 0, "media/chara_kazuki.png", "media/stand_kazuki.png", "#2f6fdb", 1, 85, 100,
+    ["kazuki", "柊 一樹", "ひいらぎ かずき", "同じ高校の1年生／取材と文章", 0, "chara_kazuki.png", "stand_kazuki.png", "#2f6fdb", 1, 85, 100,
      "15歳", "181cm", "AB型", "2月14日", "古書、紅茶", "騒がしい場所", "聞き書き",
      "資料室の古い地図をきっかけに、同じ場所を使う人たちの話を記録している。"],
     ["teacher", "高瀬 直人", "たかせ なおと", "男性教師／1年生の担任", 1, "", "", "#547080", 0, 0, 100,
@@ -94,27 +95,25 @@ STUDENTS = [
 ]
 
 COMMANDS = [
-    ["id", "name", "sub", "color", "icon", "effects", "cost", "unlock", "lock_text", "visible", "scenes", "media_url", "description", "risk", "ui"],
-    ["# ID", "# 名前", "# 英字", "# 色", "# アイコン文字", "# 効果式", "# 費用", "# 解放条件", "# 未解放の表示", "# 表示条件", "# 会話（|区切り）", "# 動画・画像URL", "# 説明", "# 失敗率%（式）", "# 色調"],
+    ["id", "name", "sub", "color", "icon", "effects", "unlock", "lock_text", "visible", "scenes", "media_url", "description", "risk", "ui"],
+    ["# ID", "# 名前", "# 英字", "# 色", "# アイコン文字", "# 効果式", "# 解放条件", "# 未解放の表示", "# 表示条件", "# 会話（|区切り）", "# 動画・画像URL", "# 説明", "# 失敗率%（式）", "# 色調"],
 ]
 for slot, (person, name, skill, label, color, icon) in enumerate(STUDENTS, 1):
     visible = f"slot=={slot}"
-    media = f"media/cmd_{skill}_{{phase}}.mp4"
+    media = f"cmd_{skill}_{{phase}}.mp4"
     COMMANDS += [
         [skill, f"{name}の{label}指導", "LESSON", color, icon, f"{skill}:+5, aff.{person}:-11",
-         0, "", "", visible, "", media, f"{name}の技能を伸ばす。余力の消費が大きい。", f"(25-aff.{person})*3", ""],
+         "", "", visible, "", media, f"{name}の技能を伸ばす。余力の消費が大きい。", f"(25-aff.{person})*3", ""],
         [f"{skill}_practice", f"{name}の復習", "REVIEW", color, "復", f"{skill}:+3, aff.{person}:-5",
-         120, "", "", visible, "", media, f"{name}が仲間と復習する。活動費120円、余力の消費が小さく失敗率0%。", "", ""],
+         "", "", visible, "", media, f"{name}が仲間と復習する。余力の消費が小さく失敗率0%。", "", ""],
         [f"{skill}_rest", f"{name}の休養", "REST", color, "休", f"aff.{person}:+42",
-         0, "", "", visible, "", "media/cmd_rest.mp4", f"{name}の余力を42回復する。", "", ""],
+         "", "", visible, "", "cmd_rest.mp4", f"{name}の余力を42回復する。", "", ""],
     ]
-COMMANDS.append(["work", "活動費を申請", "FUNDRAISING", "#966615", "費", "money:+3000",
-                 0, "", "", "", "", "media/cmd_work_{phase}.mp4", "この枠で活動費を3,000円確保する。", "", ""])
 
 EVENT_HEAD = ["id", "timing", "condition", "once", "priority", "tag", "title", "text", "media_url", "effects", "scene", "character", "log", "goal", "style", "stamp"]
 EVENT_LABEL = ["# ID", "# 時機(after/turn_start)", "# 発生条件", "# 1回だけ(1/0)", "# 優先度(大が先)", "# タグ", "# 見出し", "# 本文", "# 動画・画像URL", "# 効果式", "# 続けて流す会話", "# この場面の人物", "# 記録に残す文", "# 目標として表示", "# 見た目", "# 判子の文字"]
 EVENTS = [
-    ["festival", "turn_start", "turn==81", 1, 60, "文化祭", "試作を公開する日", "文化祭の一角で、4人が試作を持ち寄った。来場者の感想は、本展示の準備に持ち帰る。", "media/ev_festival.mp4", "design:+3, photo:+3, dance:+3, research:+3", "festival", "", "文化祭で試作を公開した", "", "", ""],
+    ["festival", "turn_start", "turn==81", 1, 60, "文化祭", "試作を公開する日", "文化祭の一角で、4人が試作を持ち寄った。来場者の感想は、本展示の準備に持ち帰る。", "ev_festival.mp4", "design:+3, photo:+3, dance:+3, research:+3", "festival", "", "文化祭で試作を公開した", "", "", ""],
 ]
 for slot, (person, name, skill, label, color, icon) in enumerate(STUDENTS, 1):
     EVENTS.append([f"pause_{person}", "after", f"slot=={slot} && aff.{person}<=0", 0, 100, "休養",
@@ -127,8 +126,8 @@ for week, minimum in PRACTICE_MILESTONES.items():
     total = "design+photo+dance+research"
     EVENTS += [
         [f"judge{week}_ok", "after", f"turn=={turn} && {total}>={minimum}", 1, 40, "活動報告",
-         f"{week}週目の活動報告 ― 通過", f"4人の技能の合計が基準の{minimum}に到達した。活動費に2,000円が加わった。",
-         "", "money:+2000", "", "", "活動報告が承認された", f"4人の技能の合計を{minimum}以上に", "judge", "通過"],
+         f"{week}週目の活動報告 ― 通過", f"4人の技能の合計が基準の{minimum}に到達した。",
+         "", "", "", "", "活動報告が承認された", f"4人の技能の合計を{minimum}以上に", "judge", "通過"],
         [f"judge{week}_ng", "after", f"turn=={turn} && {total}<{minimum}", 1, 40, "活動報告",
          f"{week}週目の活動報告 ― 次回へ", f"4人の技能の合計が基準の{minimum}に届かなかった。次回に向け、全員で練習を続けよう。",
          "", "", "", "", "活動報告を次回に持ち越した", "", "judge_ng", "次回へ"],
@@ -216,15 +215,6 @@ PRACTICE_SCENES = {
         ("入口に置く説明を、四人がそれぞれ一言で言ってみた。", "kazuki:違う言い方でも伝わる部分を、見出しにすればいいね。", "yui:じゃあ見出しは短くして、四人の言葉は下の紙に残そう。", "一人分の原稿に絞らず、来た人が選んで読める形にした。"),
         ("誰かが遅れても回るように、当日の役割を交代して練習した。", "hikari:受付って、立ちっぱなしだと大変。椅子はもう一脚出そう。", "ren:受付の間は僕が運ぶよ。写真の順番だけ紙に置いておく。", "四人が順番に座れる時間を、当日の予定に書き足した。"),
     ],
-    "work": [
-        ("高瀬先生と四人は、印刷費の見積もりを机に並べた。", "teacher:何にいくら必要か、前の申請から変わったところを教えて。", "yui:来場者用の案内を増やしたいです。試作は白黒でも読めました。", "見積もりを一枚にまとめ、学校の活動費に申請を出した。"),
-        ("備品室の棚を調べると、借りられる額が三つ残っていた。", "ren:三つを先に借りれば、買うのは足りない分だけで済みそう。", "teacher:その数で予算を出そう。返す日も先に決めておこうか。", "予算の内訳を直し、次の印刷に使える分を確保した。"),
-        ("練習室に備え付けられた音響の型を四人で確認した。", "hikari:この機種なら接続するケーブルだけで足ります。", "teacher:じゃあ機材一式の見積もりは取り下げよう。必要なものが分かってよかった。", "高瀬先生が申請を通し、ケーブルの予算が確保された。"),
-        ("学校の事務室で、展示の活動費がどう支払われるかを聞いた。", "kazuki:先に使った分と、これから使う分は書類を分けるんですね。", "teacher:そうだね。次は誰が見ても残りが分かるよう、表を共有しよう。", "帰ってから、四人が見られるところに収支を記録した。"),
-        ("古い掲示板は直せば使えると、用務員さんが教えてくれた。", "yui:新しい板を買うより、角のテープを替えるだけでよさそう。", "teacher:手入れに必要なものを申請しよう。板は動かす前に声をかけてね。", "次の作業週までに、共用の備品と補修の予算が揃った。"),
-        ("配布物の印刷をまとめて頼むと、少し費用を抑えられそうだった。", "kazuki:文章を先に締め切れば、写真と同じ日に渡せます。", "ren:じゃあ僕も撮り足す日は一日だけにして、並べる時間を取る。", "高瀬先生は新しい日程で印刷費の申請を出した。"),
-        ("次の合同制作で使う紙を、四人で数え直した。", "hikari:今日は買う数を決めたい。いちばん多く使う日の分が残ってる？", "teacher:足りない分を確保できるよ。使う日を教えてくれると申請しやすい。", "必要な材料を確認し、活動費に追加分が入った。"),
-    ],
     "rest": [
         ("四人は教室の外に出て、午後の休憩スペースでしばらく休んだ。", "hikari:今日は予定の話をしないで、いちごタルトを食べる回ね。", "yui:賛成。じゃあそこだけは、みんな揃ってから始めよう。", "食器を返す頃には、表情も声も少しゆっくりになっていた。"),
         ("暑い日だったので、屋根のあるベンチに集まった。", "ren:カメラは置いてきた。今日はただ見に来た。", "kazuki:それなら僕もメモはしまう。水だけ飲もう。", "四人で風が通るのを待ち、夕方になる前に帰った。"),
@@ -257,10 +247,6 @@ PRACTICE_FEEDBACK = {
              "どちらも少しずつ位置を変えたから、作品が一緒に見られるね。", "手伝いを頼む時は、どこまで終えるかも一緒に伝えよう。",
              "どこを見てほしいか伝えてから聞くと、次に試しやすい意見になるね。", "四人の言葉が一文ずつ残っているね。本番でも選べる場所を作ろう。",
              "全員が休める当番表になったね。代わる時間を入口にも置いておこう。"),
-    "work": ("買ったものは共通の箱に入れ、次は誰でも数えられるようにした。", "額の寸法を記録し、印刷前に一枚だけ合わせてみることにした。",
-             "ケーブルが届いたら、短い音を一つ流して確かめる予定にした。", "収支の表には、次に必要になりそうなものも一行だけ書き足した。",
-             "作業が終わったら、古い掲示板は借りたときよりきれいに返すことにした。", "先に提出できた原稿の分だけ、試し刷りの時間を取れるようになった。",
-             "数えた紙は使う週ごとに束ね、あとで探す時間を減らした。"),
     "rest": ("翌週の予定を決める話は、全員の休みが終わってから再開した。", "四人はいつ帰ってもいいことにして、涼しくなるのをゆっくり待った。",
              "朝から作業していた時より、次に集まった日の話し始めが軽かった。", "たまたま見つけた道の話だけして、その日の予定はそれ以上増やさなかった。",
              "高瀬先生に予定を見せると、休みの欄も消さずに残していいと言われた。", "気がつくと、帰り道まで映画の話だけで歩けた。",
@@ -278,9 +264,6 @@ def build_practice_scenes(command_id, group, coach):
 
 for command in COMMANDS[2:]:
     command_id = command[0]
-    if command_id == "work":
-        command[10] = build_practice_scenes(command_id, "work", False)
-        continue
     skill, _, kind = command_id.partition("_")
     if kind == "rest":
         person, name, *_ = next(student for student in STUDENTS if student[2] == skill)
@@ -291,9 +274,9 @@ for command in COMMANDS[2:]:
             SCENES.extend(scene(scene_id,
                 f"{name}は今週の指導を休み、仲間と無理なく過ごした。",
                 *lines[1:], feedback))
-        command[10] = "|".join(scene_ids)
+        command[9] = "|".join(scene_ids)
     else:
-        command[10] = build_practice_scenes(command_id, skill if not kind else "team", True)
+        command[9] = build_practice_scenes(command_id, skill if not kind else "team", True)
 
 SCENES += scene("festival",
     "hikari:ここで足音を出すから、通りがかった人の反応を見ておいて。",
@@ -756,38 +739,42 @@ HELP = [
     ["項目", "書き方", "例"],
     ["シートの決まり", "1行目=列名（英字・変更しない）、2行目=#で始まる説明、3行目以降=データ。#で始まる行は無視", ""],
     ["指導枠", "config の turns_per_week=4 で週4枠。commands の visible に slot==1 から slot==4 を指定", "slot==2"],
-    ["条件式", "パラメータID・turn・money・top（育成対象の最大値）・aff.人物ID・flag.名前・seen.イベントID（発生回数）・cmd.コマンドID（実行回数）・rand（0〜99）を >= <= == != > < で比べ、&& || ! と () でつなぐ", "turn==6 && top>=60"],
+    ["条件式", "パラメータID・主人公のポイントID・turn・top（育成対象の最大値）・aff.人物ID・flag.名前・seen.イベントID（発生回数）・cmd.コマンドID（実行回数）・rand（0〜99）を >= <= == != > < で比べ、&& || ! と () でつなぐ", "turn==6 && top>=60"],
     ["効果式", "対象:値 をカンマ区切り。+/-は増減、=は代入、*は倍。end:エンディングID で強制終了", "design:+5, aff.yui:-11"],
-    ["文章の差し込み", "{人物ID}→名前、{人物ID.列名}→その項目、{turn}{money}{top}（最も高い能力の名前）{top_value}（その値）{パラメータID}{aff.人物ID}", "4人は{turn}週目を迎えた"],
+    ["文章の差し込み", "{人物ID}→名前、{人物ID.列名}→その項目、{turn}{top}（最も高い能力の名前）{top_value}（その値）{パラメータID}{aff.人物ID}", "4人は{turn}週目を迎えた"],
     ["イベントの見た目", "style 列: warning（警告）/ love（人物・色はcharacterの色）/ judge（赤い判子）/ judge_ng（青い判子）/ levelup（紙吹雪）。stamp 列に判子の文字", "judge / 合格"],
     ["時機", "timing 列: after（行動の後に判定）/ turn_start（ターンが変わった直後に判定）", "turn_start"],
-    ["メディアURL", "media/ からの相対パス、または https:// のURL。拡張子 mp4/webm/mov は動画、それ以外は画像。{phase} は時期の番号に置き換わる", "media/cmd_photo_{phase}.mp4"],
+    ["メディアURL", "ファイル名だけを書くと、media/ の中のシート名と同じフォルダから読む（config→media/config/、characters→media/characters/、commands・events・scenes・endings も同じ）。media/ で始まる指定や https:// の URL はそのまま使う。拡張子 mp4/webm/mov は動画、それ以外は画像。{phase}（時期の番号）と {turn}（ターン番号）が使えるのは commands・events・scenes・endings の media_url だけ。config の素材・人物画像・portrait には実際のファイル名を書く", "cmd_photo_{phase}.mp4"],
     ["人物のプロフィール", "characters に列を足すと、その列はそのままプロフィール項目として表示される（2行目の説明が見出しになる）", "列 favorite_food / 2行目 # 好物"],
     ["イベントの順番", "priority が大きい順に判定。選択肢つきイベントは選んだ後に残りを判定", ""],
     ["エンディング", "最終ターン後、priority の大きい順に条件を見て最初に当てはまったもの。条件空欄が受け皿", ""],
+    ["主人公のポイント", "player_points シートに1行1ポイントで書く（主人公＝config の player 自身のポイント）。画面上部に名前と値を常に表示。効果式で増減（teach:+3）、条件式で判定（events の condition に teach>=10 と書くと、たまった時にイベントが起きる。once=1 で1回だけ）。stats・人物と同じ id は使えない", "teach:+3 / teach>=10"],
 ]
 
 
 def media_list():
     urls = set()
+
+    def add(sheet, name):
+        for p in ((1, 2, 3) if "{phase}" in name else (None,)):
+            urls.add(f"media/{sheet}/" + (name if p is None else name.replace("{phase}", str(p))))
+
     for r in CONFIG[2:]:
         if r[0] in ("title_media", "default_media", "bgm_url") and r[1]:
-            urls.add(r[1])
+            add("config", r[1])
     for r in CHARACTERS[2:]:
-        urls.update(url for url in r[5:7] if url)
+        for name in r[5:7]:
+            if name:
+                add("characters", name)
     for r in COMMANDS[2:]:
-        u = r[11]
-        if "{phase}" in u:
-            for p in (1, 2, 3):
-                urls.add(u.replace("{phase}", str(p)))
-        elif u:
-            urls.add(u)
+        if r[11]:
+            add("commands", r[11])
     for r in EVENTS:
         if r[8]:
-            urls.add(r[8])
+            add("events", r[8])
     for r in ENDINGS[2:]:
         if r[5]:
-            urls.add(r[5])
+            add("endings", r[5])
     rows = [["path", "kind", "note"], ["# 置く場所", "# 種類", "# メモ"]]
     for u in sorted(urls):
         kind = "動画" if u.lower().endswith((".mp4", ".webm", ".mov")) else ("音声" if u.lower().endswith((".mp3", ".ogg", ".wav")) else "画像")
@@ -795,10 +782,12 @@ def media_list():
     return rows
 
 
+
 SHEETS = {
     "bonuses": BONUSES,
     "config": CONFIG,
     "stats": STATS,
+    "player_points": PLAYER_POINTS,
     "characters": CHARACTERS,
     "commands": COMMANDS,
     "events": [EVENT_HEAD, EVENT_LABEL] + EVENTS,
@@ -837,7 +826,7 @@ def write_xlsx(path):
         if name == "config":
             ws.row_dimensions[6].height = 43
         layout = {
-            "commands": ("K", 38, 48),
+            "commands": ("J", 38, 48),
             "events": ("H", 59, 45),
             "scenes": ("C", 67, 36),
             "choices": (None, 0, 35),
